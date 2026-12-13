@@ -113,6 +113,19 @@ export default function WelcomePage() {
           />
         </motion.div>
 
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Link href="/login" className="flex-1">
+            <Button className="w-full" size="lg">
+              Get Started / शुरू करें
+            </Button>
+          </Link>
+          <Link href="/" className="flex-1">
+            <Button variant="secondary" className="w-full" size="lg">
+              Open Dashboard
+            </Button>
+          </Link>
+        </div>
+
         {/* Stats Strip */}
         <div className="grid grid-cols-4 gap-2.5">
           {stats.map((s) => (
@@ -163,19 +176,6 @@ export default function WelcomePage() {
             <Trophy className="h-5 w-5 text-[var(--color-reward-gold)] shrink-0 hidden sm:block" />
           </CardContent>
         </Card>
-
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <Link href="/login" className="flex-1">
-            <Button className="w-full" size="lg">
-              Get Started / शुरू करें
-            </Button>
-          </Link>
-          <Link href="/" className="flex-1">
-            <Button variant="secondary" className="w-full" size="lg">
-              Open Dashboard
-            </Button>
-          </Link>
-        </div>
       </div>
     </div>
   );
