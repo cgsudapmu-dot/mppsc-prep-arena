@@ -47,7 +47,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
+      data-palette="violet"
       className={`${inter.variable} ${spaceGrotesk.variable} ${devanagari.variable} ${jetbrainsMono.variable} ${cormorant.variable}`}
       suppressHydrationWarning
     >

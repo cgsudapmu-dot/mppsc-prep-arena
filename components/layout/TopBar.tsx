@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowLeft, Bell, Globe, LogIn, LogOut } from 'lucide-react';
+import { ArrowLeft, Bell, Globe, LogIn, LogOut, Moon, Sun } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
 import { useAuth } from '@/hooks/useAuth';
 import { t } from '@/lib/i18n';
@@ -10,7 +10,7 @@ import { t } from '@/lib/i18n';
 export function TopBar({ title }: { title?: string }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { lang, setLang } = useUIStore();
+  const { lang, setLang, theme, setTheme } = useUIStore();
   const { user, profile, signOut } = useAuth();
 
   const isNested = pathname !== '/' && pathname.split('/').filter(Boolean).length > 1;
@@ -37,6 +37,14 @@ export function TopBar({ title }: { title?: string }) {
       </div>
 
       <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setTheme(theme === 'light' ? 'dark' : 'light', user?.id)}
+          className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] cursor-pointer"
+          aria-label="Toggle theme"
+        >
+          {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        </button>
         <button
           type="button"
           onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}

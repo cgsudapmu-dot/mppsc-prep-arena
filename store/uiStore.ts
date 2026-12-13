@@ -1,14 +1,18 @@
 import { create } from 'zustand';
 import type { Lang, Theme } from '@/types';
 
+export type ColorPalette = 'violet' | 'saffron' | 'emerald' | 'ocean' | 'rose';
+
 interface UIState {
   theme: Theme;
+  palette: ColorPalette;
   lang: Lang;
   sidebarOpen: boolean;
   activeSubjectCode: string | null;
   activeTopicCode: string | null;
   levelUpModal: { open: boolean; level: number; xp: number } | null;
-  setTheme: (theme: Theme) => void;
+  setTheme: (theme: Theme, userId?: string) => void;
+  setPalette: (palette: ColorPalette, userId?: string) => void;
   setLang: (lang: Lang) => void;
   setSidebarOpen: (open: boolean) => void;
   setActiveSubject: (code: string | null) => void;
@@ -18,17 +22,30 @@ interface UIState {
 }
 
 export const useUIStore = create<UIState>((set) => ({
-  theme: 'dark',
+  theme: 'light',
+  palette: 'violet',
   lang: 'en',
   sidebarOpen: false,
   activeSubjectCode: null,
   activeTopicCode: null,
   levelUpModal: null,
-  setTheme: (theme) => {
+  setTheme: (theme, userId) => {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-theme', theme);
     }
+    if (typeof window !== 'undefined' && userId) {
+      localStorage.setItem(`mppsc_theme_${userId}`, theme);
+    }
     set({ theme });
+  },
+  setPalette: (palette, userId) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-palette', palette);
+    }
+    if (typeof window !== 'undefined' && userId) {
+      localStorage.setItem(`mppsc_palette_${userId}`, palette);
+    }
+    set({ palette });
   },
   setLang: (lang) => set({ lang }),
   setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),

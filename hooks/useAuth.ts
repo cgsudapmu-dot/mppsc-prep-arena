@@ -3,13 +3,13 @@
 import { useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/authStore';
-import { useUIStore } from '@/store/uiStore';
+import { useUIStore, type ColorPalette } from '@/store/uiStore';
 import type { Profile } from '@/types';
 
 export function useAuth() {
   const { user, session, profile, loading, setAuth, setProfile, setLoading, reset } =
     useAuthStore();
-  const { setLang, setTheme } = useUIStore();
+  const { setLang, setTheme, setPalette } = useUIStore();
 
   useEffect(() => {
     const supabase = createClient();
@@ -31,7 +31,10 @@ export function useAuth() {
             const p = data as Profile;
             setProfile(p);
             setLang(p.lang);
-            setTheme(p.theme);
+            const savedTheme = localStorage.getItem(`mppsc_theme_${p.id}`) as 'light' | 'dark' | null;
+            setTheme(savedTheme ?? p.theme ?? 'light', p.id);
+            const savedPalette = localStorage.getItem(`mppsc_palette_${p.id}`) as ColorPalette | null;
+            if (savedPalette) setPalette(savedPalette, p.id);
           }
         }
       } finally {

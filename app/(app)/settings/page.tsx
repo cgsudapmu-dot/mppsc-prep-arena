@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { useUIStore } from '@/store/uiStore';
+import { useUIStore, type ColorPalette } from '@/store/uiStore';
 import { t } from '@/lib/i18n';
 import { toast } from 'sonner';
 
@@ -17,8 +17,8 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export default function SettingsPage() {
-  const { profile, signOut } = useAuth();
-  const { lang, setLang, theme, setTheme } = useUIStore();
+  const { user, profile, signOut } = useAuth();
+  const { lang, setLang, theme, setTheme, palette, setPalette } = useUIStore();
   const [name, setName] = useState(profile?.name ?? '');
   const [examDate, setExamDate] = useState(profile?.exam_date ?? '2027-05-02');
   const [dailyHours, setDailyHours] = useState(profile?.daily_hours ?? 6);
@@ -133,10 +133,42 @@ export default function SettingsPage() {
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark', user?.id)}
             >
               {theme === 'dark' ? t('darkTheme', lang) : t('lightTheme', lang)}
             </Button>
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <span className="text-sm font-medium block">Color Theme</span>
+            <div className="grid grid-cols-5 gap-2">
+              {(
+                [
+                  { id: 'violet', label: 'Violet', color: '#7C3AED' },
+                  { id: 'saffron', label: 'Saffron', color: '#F97316' },
+                  { id: 'emerald', label: 'Emerald', color: '#10B981' },
+                  { id: 'ocean', label: 'Ocean', color: '#0EA5E9' },
+                  { id: 'rose', label: 'Rose', color: '#EC4899' },
+                ] as Array<{ id: ColorPalette; label: string; color: string }>
+              ).map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setPalette(c.id, user?.id)}
+                  className={`flex flex-col items-center gap-1 rounded-[var(--radius-input)] border p-2 text-[11px] font-medium cursor-pointer transition ${
+                    palette === c.id
+                      ? 'border-[var(--color-accent)] bg-[var(--color-surface-2)]'
+                      : 'border-[var(--color-border)]'
+                  }`}
+                >
+                  <span
+                    className="h-5 w-5 rounded-full"
+                    style={{ backgroundColor: c.color }}
+                  />
+                  <span>{c.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </CardContent>
       </Card>
