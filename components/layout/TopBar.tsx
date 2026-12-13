@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowLeft, Bell, Globe } from 'lucide-react';
+import { ArrowLeft, Bell, Globe, LogIn, LogOut } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
+import { useAuth } from '@/hooks/useAuth';
 import { t } from '@/lib/i18n';
 
 export function TopBar({ title }: { title?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { lang, setLang } = useUIStore();
+  const { user, profile, signOut } = useAuth();
 
   const isNested = pathname !== '/' && pathname.split('/').filter(Boolean).length > 1;
   const displayTitle = title || t('appName', lang);
@@ -52,6 +54,28 @@ export function TopBar({ title }: { title?: string }) {
           <Bell className="h-5 w-5 text-[var(--color-text-secondary)]" />
           <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[var(--color-accent)]" />
         </Link>
+        {user ? (
+          <button
+            type="button"
+            onClick={async () => {
+              await signOut();
+              router.push('/login');
+            }}
+            className="flex h-11 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] cursor-pointer"
+            title={t('signOut', lang)}
+          >
+            <span className="hidden sm:inline">{profile?.name ?? 'User'}</span>
+            <LogOut className="h-4 w-4 text-[var(--color-flame)]" />
+          </button>
+        ) : (
+          <Link
+            href="/login"
+            className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--color-accent)]/20 px-3 text-xs font-semibold text-[var(--color-glow)] hover:bg-[var(--color-accent)]/30"
+          >
+            <LogIn className="h-4 w-4" />
+            <span>{t('signIn', lang)}</span>
+          </Link>
+        )}
       </div>
     </header>
   );
