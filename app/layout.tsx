@@ -22,9 +22,21 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://mppsc-prep-arena.vercel.app'),
   title: 'MPPSC Prep Arena',
   description: 'Gamified AI Study Companion for MPPSC State Service Prelims 2027',
   manifest: '/manifest.webmanifest',
+  openGraph: {
+    title: 'MPPSC Prep Arena',
+    description: 'Gamified AI Study Companion for MPPSC State Service Prelims 2027',
+    type: 'website',
+    siteName: 'MPPSC Prep Arena',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'MPPSC Prep Arena',
+    description: 'Gamified AI Study Companion for MPPSC State Service Prelims 2027',
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
