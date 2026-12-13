@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Space_Grotesk, Noto_Sans_Devanagari, JetBrains_Mono } from 'next/font/google';
+import { Inter, Space_Grotesk, Noto_Sans_Devanagari, JetBrains_Mono, Cormorant_Garamond } from 'next/font/google';
 import { AppProviders } from '@/components/providers/AppProviders';
 import './globals.css';
 
@@ -13,6 +13,12 @@ const devanagari = Noto_Sans_Devanagari({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains-mono',
+});
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-luxury',
 });
 
 export const metadata: Metadata = {
@@ -42,7 +48,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${devanagari.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${devanagari.variable} ${jetbrainsMono.variable} ${cormorant.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)] antialiased">

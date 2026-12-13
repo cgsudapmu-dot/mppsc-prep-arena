@@ -102,6 +102,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <main className="w-full max-w-md md:max-w-[720px] mx-auto px-4 py-3 pb-24">
           {children}
+          <footer className="mt-10 border-t border-[var(--color-border)]/60 pt-4 text-center text-xs text-[var(--color-text-muted)]">
+            Crafted with <span className="text-[var(--color-flame)]">♥</span> by{' '}
+            <span className="font-luxury italic text-sm text-[var(--color-reward-gold)]">
+              Raj
+            </span>{' '}
+            · For{' '}
+            <span className="font-luxury italic text-sm text-[var(--color-glow)]">
+              Shruti
+            </span>
+          </footer>
         </main>
 
         <BottomNav />
