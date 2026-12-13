@@ -30,7 +30,9 @@ export function TopBar({ title }: { title?: string }) {
             <ArrowLeft className="h-5 w-5" />
           </button>
         ) : (
-          <BrandLogo size={28} />
+          <Link href="/welcome" aria-label="Landing Home">
+            <BrandLogo size={28} />
+          </Link>
         )}
         <h1 className="truncate font-display text-base font-bold">{displayTitle}</h1>
       </div>

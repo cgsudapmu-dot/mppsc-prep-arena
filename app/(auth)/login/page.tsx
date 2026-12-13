@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Globe, Loader2, UserPlus, LogIn, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { Globe, Home, Loader2, UserPlus, LogIn, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -80,6 +81,15 @@ export default function LoginPage() {
       {/* Decorative gradient orbs */}
       <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[var(--color-accent)]/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[var(--color-accent-secondary)]/20 blur-3xl" />
+
+      <div className="fixed left-4 top-4 z-10">
+        <Link href="/welcome">
+          <Button type="button" variant="secondary" size="sm">
+            <Home className="h-4 w-4" />
+            <span>Home</span>
+          </Button>
+        </Link>
+      </div>
 
       <div className="fixed right-4 top-4 z-10">
         <Button

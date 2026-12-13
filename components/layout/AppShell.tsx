@@ -57,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-[240px] md:flex-col md:fixed md:inset-y-0 border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-        <div className="flex items-center gap-2.5 px-2 pb-6">
+        <Link href="/welcome" className="flex items-center gap-2.5 px-2 pb-6">
           <BrandLogo size={32} />
           <div>
             <p className="font-display text-sm font-bold leading-tight">
@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Prelims 2027
             </p>
           </div>
-        </div>
+        </Link>
         <nav className="flex-1 space-y-1 overflow-y-auto">
           {desktopNav.map((item) => {
             const Icon = item.icon;
