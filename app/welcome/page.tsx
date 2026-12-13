@@ -102,13 +102,18 @@ export default function WelcomePage() {
         <motion.div
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          className="flex justify-center"
+          className="relative flex justify-center items-center"
         >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+            className="absolute h-40 w-40 rounded-full border border-dashed border-[var(--color-accent)]/35"
+          />
           <Image
-            src="/images/empty-owl.svg"
-            alt="Panditji Owl"
-            width={136}
-            height={120}
+            src="/images/orb.svg"
+            alt="MPPSC Prep Arena Orb"
+            width={144}
+            height={144}
             priority
           />
         </motion.div>
