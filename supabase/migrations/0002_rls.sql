@@ -25,6 +25,8 @@ alter table public.push_subscriptions enable row level security;
 -- Public read-only tables
 create policy "Public read subjects" on public.subjects for select using (true);
 create policy "Public read topics" on public.topics for select using (true);
+create policy "Authenticated manage topics" on public.topics
+  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
 create policy "Public read mcqs" on public.mcqs for select using (true);
 create policy "Public read badges" on public.badges for select using (true);
 create policy "Public read quests" on public.quests for select using (true);
