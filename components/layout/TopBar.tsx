@@ -1,0 +1,58 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { ArrowLeft, Bell, Globe } from 'lucide-react';
+import { useUIStore } from '@/store/uiStore';
+import { t } from '@/lib/i18n';
+
+export function TopBar({ title }: { title?: string }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { lang, setLang } = useUIStore();
+
+  const isNested = pathname !== '/' && pathname.split('/').filter(Boolean).length > 1;
+  const displayTitle = title || t('appName', lang);
+
+  return (
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-bg-base)]/90 px-4 backdrop-blur-md">
+      <div className="flex items-center gap-2 min-w-0">
+        {isNested ? (
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--color-surface-2)] cursor-pointer"
+            aria-label={t('back', lang)}
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        ) : (
+          <span className="text-xl" aria-hidden="true">
+            🦉
+          </span>
+        )}
+        <h1 className="truncate font-display text-base font-bold">{displayTitle}</h1>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
+          className="flex h-11 min-w-[44px] items-center justify-center gap-1 rounded-full px-2.5 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] cursor-pointer"
+          aria-label="Toggle language"
+        >
+          <Globe className="h-4 w-4" />
+          <span>{lang.toUpperCase()}</span>
+        </button>
+        <Link
+          href="/quests"
+          className="relative flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--color-surface-2)]"
+          aria-label={t('notifications', lang)}
+        >
+          <Bell className="h-5 w-5 text-[var(--color-text-secondary)]" />
+          <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[var(--color-accent)]" />
+        </Link>
+      </div>
+    </header>
+  );
+}

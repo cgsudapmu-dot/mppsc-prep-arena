@@ -1,0 +1,457 @@
+{
+  "$schema": "https://mppsc-prep-arena.dev/seed-data-v1.json",
+  "version": "1.0.0",
+  "generated_at": "2026-12-13",
+  "description": "Seed data for MPPSC Prep Arena. Import via scripts/seed.ts into Supabase. Adjust IDs as needed; relations use code-based lookups.",
+  "import_notes": {
+    "order": ["subjects", "topics", "mcqs", "badges", "quests"],
+    "relations": "Use subject_code/topic_code as foreign key during import; resolve to UUIDs after insert.",
+    "rls": "These tables are public-read; insert as service role.",
+    "duplicate_handling": "Upsert on (code) for subjects/topics/badges/quests; on conflict do nothing for mcqs (use subject_code+question_en hash)."
+  },
+
+  "subjects": [
+    {
+      "code": "MP_HISTORY_CULTURE",
+      "name_en": "History, Culture & Literature of MP",
+      "name_hi": "मध्य प्रदेश का इतिहास, संस्कृति एवं साहित्य",
+      "paper": "I",
+      "unit_no": 1,
+      "icon": "🏛️",
+      "color": "#DC2626",
+      "priority": "very_high",
+      "est_hours": 25
+    },
+    {
+      "code": "INDIA_HISTORY",
+      "name_en": "History of India",
+      "name_hi": "भारत का इतिहास",
+      "paper": "I",
+      "unit_no": 2,
+      "icon": "📜",
+      "color": "#EA580C",
+      "priority": "high",
+      "est_hours": 20
+    },
+    {
+      "code": "MP_GEOGRAPHY",
+      "name_en": "Geography of Madhya Pradesh",
+      "name_hi": "मध्य प्रदेश का भूगोल",
+      "paper": "I",
+      "unit_no": 3,
+      "icon": "🗺️",
+      "color": "#16A34A",
+      "priority": "very_high",
+      "est_hours": 18
+    },
+    {
+      "code": "INDIA_WORLD_GEOGRAPHY",
+      "name_en": "Geography of World and India",
+      "name_hi": "विश्व एवं भारत का भूगोल",
+      "paper": "I",
+      "unit_no": 4,
+      "icon": "🌍",
+      "color": "#0891B2",
+      "priority": "high",
+      "est_hours": 20
+    },
+    {
+      "code": "MP_POLITY_ECONOMY",
+      "name_en": "Constitutional System & Economy of MP",
+      "name_hi": "मध्य प्रदेश की संवैधानिक व्यवस्था एवं अर्थव्यवस्था",
+      "paper": "I",
+      "unit_no": 5,
+      "icon": "⚖️",
+      "color": "#7C3AED",
+      "priority": "very_high",
+      "est_hours": 18
+    },
+    {
+      "code": "INDIA_POLITY_ECONOMY",
+      "name_en": "Constitution, Government & Economy of India",
+      "name_hi": "भारत का संविधान, शासन एवं अर्थव्यवस्था",
+      "paper": "I",
+      "unit_no": 6,
+      "icon": "🏛️",
+      "color": "#9333EA",
+      "priority": "high",
+      "est_hours": 25
+    },
+    {
+      "code": "SCIENCE_TECH",
+      "name_en": "Science and Technology",
+      "name_hi": "विज्ञान एवं प्रौद्योगिकी",
+      "paper": "I",
+      "unit_no": 7,
+      "icon": "🔬",
+      "color": "#0EA5E9",
+      "priority": "high",
+      "est_hours": 22
+    },
+    {
+      "code": "CURRENT_AFFAIRS",
+      "name_en": "Current International & National Affairs",
+      "name_hi": "समसामयिक अंतर्राष्ट्रीय एवं राष्ट्रीय घटनाक्रम",
+      "paper": "I",
+      "unit_no": 8,
+      "icon": "📰",
+      "color": "#DB2777",
+      "priority": "high",
+      "est_hours": 30
+    },
+    {
+      "code": "ICT",
+      "name_en": "Information and Communication Technology",
+      "name_hi": "सूचना एवं संचार प्रौद्योगिकी",
+      "paper": "I",
+      "unit_no": 9,
+      "icon": "💻",
+      "color": "#4F46E5",
+      "priority": "medium",
+      "est_hours": 10
+    },
+    {
+      "code": "CONSTITUTIONAL_BODIES",
+      "name_en": "National and Regional Constitutional/Statutory Bodies",
+      "name_hi": "राष्ट्रीय एवं क्षेत्रीय संवैधानिक/सांविधिक निकाय",
+      "paper": "I",
+      "unit_no": 10,
+      "icon": "🏛️",
+      "color": "#9333EA",
+      "priority": "medium",
+      "est_hours": 12
+    },
+    {
+      "code": "APTITUDE",
+      "name_en": "General Aptitude (Paper II)",
+      "name_hi": "सामान्य अभिक्षमता परीक्षण",
+      "paper": "II",
+      "unit_no": 1,
+      "icon": "🧮",
+      "color": "#0D9488",
+      "priority": "high",
+      "est_hours": 40
+    },
+    {
+      "code": "HINDI_COMPREHENSION",
+      "name_en": "Hindi Language Comprehension",
+      "name_hi": "हिन्दी भाषा बोध कौशल",
+      "paper": "II",
+      "unit_no": 2,
+      "icon": "📖",
+      "color": "#B45309",
+      "priority": "medium",
+      "est_hours": 15
+    }
+  ],
+
+  "topics": [
+    {"code": "MPH_1_1", "subject_code": "MP_HISTORY_CULTURE", "name_en": "Major dynasties of MP", "name_hi": "मध्य प्रदेश के प्रमुख राजवंश", "priority": "very_high", "est_hours": 4.0},
+    {"code": "MPH_1_2", "subject_code": "MP_HISTORY_CULTURE", "name_en": "MP in freedom movement", "name_hi": "स्वतंत्रता आंदोलन में मध्य प्रदेश का योगदान", "priority": "very_high", "est_hours": 3.0},
+    {"code": "MPH_1_3", "subject_code": "MP_HISTORY_CULTURE", "name_en": "Major arts and sculpture of MP", "name_hi": "मध्य प्रदेश की प्रमुख कलाएँ एवं मूर्तिकला", "priority": "very_high", "est_hours": 3.0},
+    {"code": "MPH_1_4", "subject_code": "MP_HISTORY_CULTURE", "name_en": "Major tribes and dialects of MP", "name_hi": "मध्य प्रदेश की प्रमुख जनजातियाँ एवं बोलियाँ", "priority": "very_high", "est_hours": 3.0},
+    {"code": "MPH_1_5", "subject_code": "MP_HISTORY_CULTURE", "name_en": "Festivals, folk music, folk arts, folk literature", "name_hi": "उत्सव, लोक संगीत, लोक कलाएँ, लोक साहित्य", "priority": "very_high", "est_hours": 3.0},
+    {"code": "MPH_1_6", "subject_code": "MP_HISTORY_CULTURE", "name_en": "Important littérateurs of MP", "name_hi": "मध्य प्रदेश के प्रमुख साहित्यकार", "priority": "high", "est_hours": 2.0},
+    {"code": "MPH_1_7", "subject_code": "MP_HISTORY_CULTURE", "name_en": "Religious and tourist places of MP", "name_hi": "मध्य प्रदेश के धार्मिक एवं पर्यटन स्थल", "priority": "high", "est_hours": 3.0},
+    {"code": "MPH_1_8", "subject_code": "MP_HISTORY_CULTURE", "name_en": "Important tribal personalities of MP", "name_hi": "मध्य प्रदेश की प्रमुख जनजातीय हस्तियाँ", "priority": "medium", "est_hours": 1.5},
+
+    {"code": "INH_2_1", "subject_code": "INDIA_HISTORY", "name_en": "Ancient India (Harappan to 10th c. AD)", "name_hi": "प्राचीन भारत (हड़प्पा से 10वीं सदी तक)", "priority": "medium", "est_hours": 4.0},
+    {"code": "INH_2_2", "subject_code": "INDIA_HISTORY", "name_en": "Medieval India (11th to 18th c.)", "name_hi": "मध्यकालीन भारत (11वीं से 18वीं सदी)", "priority": "medium", "est_hours": 4.0},
+    {"code": "INH_2_3", "subject_code": "INDIA_HISTORY", "name_en": "Social and religious reform movements", "name_hi": "सामाजिक एवं धार्मिक सुधार आंदोलन", "priority": "high", "est_hours": 3.0},
+    {"code": "INH_2_4", "subject_code": "INDIA_HISTORY", "name_en": "Independence struggle", "name_hi": "स्वतंत्रता संग्राम", "priority": "very_high", "est_hours": 5.0},
+    {"code": "INH_2_5", "subject_code": "INDIA_HISTORY", "name_en": "Integration and reorganisation after independence", "name_hi": "स्वतंत्रता के बाद एकीकरण एवं पुनर्गठन", "priority": "high", "est_hours": 2.0},
+
+    {"code": "MPG_3_1", "subject_code": "MP_GEOGRAPHY", "name_en": "Forest, wildlife, rivers, mountains of MP", "name_hi": "मध्य प्रदेश के वन, वन्यजीव, नदियाँ, पर्वत", "priority": "very_high", "est_hours": 4.0},
+    {"code": "MPG_3_2", "subject_code": "MP_GEOGRAPHY", "name_en": "Climate of MP", "name_hi": "मध्य प्रदेश की जलवायु", "priority": "high", "est_hours": 2.0},
+    {"code": "MPG_3_3", "subject_code": "MP_GEOGRAPHY", "name_en": "Natural and mineral resources of MP", "name_hi": "मध्य प्रदेश के प्राकृतिक एवं खनिज संसाधन", "priority": "very_high", "est_hours": 3.0},
+    {"code": "MPG_3_4", "subject_code": "MP_GEOGRAPHY", "name_en": "Transport in MP", "name_hi": "मध्य प्रदेश में परिवहन", "priority": "medium", "est_hours": 1.5},
+    {"code": "MPG_3_5", "subject_code": "MP_GEOGRAPHY", "name_en": "Major irrigation and electrical projects", "name_hi": "प्रमुख सिंचाई एवं विद्युत परियोजनाएँ", "priority": "very_high", "est_hours": 3.0},
+    {"code": "MPG_3_6", "subject_code": "MP_GEOGRAPHY", "name_en": "Agriculture, animal husbandry, agro-based industries", "name_hi": "कृषि, पशुपालन, कृषि-आधारित उद्योग", "priority": "high", "est_hours": 3.0},
+
+    {"code": "IWG_4_1", "subject_code": "INDIA_WORLD_GEOGRAPHY", "name_en": "Physical geography", "name_hi": "भौतिक भूगोल", "priority": "high", "est_hours": 4.0},
+    {"code": "IWG_4_2", "subject_code": "INDIA_WORLD_GEOGRAPHY", "name_en": "Natural resources of India and world", "name_hi": "भारत एवं विश्व के प्राकृतिक संसाधन", "priority": "high", "est_hours": 3.0},
+    {"code": "IWG_4_3", "subject_code": "INDIA_WORLD_GEOGRAPHY", "name_en": "Social geography (demography)", "name_hi": "सामाजिक भूगोल (जनसांख्यिकी)", "priority": "high", "est_hours": 2.5},
+    {"code": "IWG_4_4", "subject_code": "INDIA_WORLD_GEOGRAPHY", "name_en": "Economic geography (industries, transport)", "name_hi": "आर्थिक भूगोल (उद्योग, परिवहन)", "priority": "medium", "est_hours": 2.0},
+    {"code": "IWG_4_5", "subject_code": "INDIA_WORLD_GEOGRAPHY", "name_en": "Continents, oceans, rivers, mountains of world", "name_hi": "विश्व के महाद्वीप, महासागर, नदियाँ, पर्वत", "priority": "medium", "est_hours": 2.0},
+    {"code": "IWG_4_6", "subject_code": "INDIA_WORLD_GEOGRAPHY", "name_en": "Conventional and non-conventional energy", "name_hi": "पारंपरिक एवं गैर-पारंपरिक ऊर्जा स्रोत", "priority": "high", "est_hours": 2.5},
+
+    {"code": "MPE_5A_1", "subject_code": "MP_POLITY_ECONOMY", "name_en": "Constitutional system of MP (Governor, Assembly, High Court)", "name_hi": "मध्य प्रदेश की संवैधानिक व्यवस्था", "priority": "very_high", "est_hours": 3.0},
+    {"code": "MPE_5A_2", "subject_code": "MP_POLITY_ECONOMY", "name_en": "Panchayati Raj and Urban Administration in MP", "name_hi": "मध्य प्रदेश में पंचायती राज एवं नगरीय प्रशासन", "priority": "very_high", "est_hours": 3.0},
+    {"code": "MPE_5B_1", "subject_code": "MP_POLITY_ECONOMY", "name_en": "Demography and Census of MP", "name_hi": "मध्य प्रदेश की जनसांख्यिकी एवं जनगणना", "priority": "high", "est_hours": 2.0},
+    {"code": "MPE_5B_2", "subject_code": "MP_POLITY_ECONOMY", "name_en": "Economic development of MP", "name_hi": "मध्य प्रदेश का आर्थिक विकास", "priority": "high", "est_hours": 2.5},
+    {"code": "MPE_5B_3", "subject_code": "MP_POLITY_ECONOMY", "name_en": "Major industries of MP", "name_hi": "मध्य प्रदेश के प्रमुख उद्योग", "priority": "high", "est_hours": 2.0},
+    {"code": "MPE_5B_4", "subject_code": "MP_POLITY_ECONOMY", "name_en": "SC/ST of MP and major welfare schemes", "name_hi": "मध्य प्रदेश की अनुसूचित जातियाँ/जनजातियाँ एवं प्रमुख कल्याण योजनाएँ", "priority": "very_high", "est_hours": 3.5},
+
+    {"code": "IPE_6_1", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Government of India Acts 1919 & 1935", "name_hi": "भारत शासन अधिनियम 1919 एवं 1935", "priority": "high", "est_hours": 2.0},
+    {"code": "IPE_6_2", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Constituent Assembly & making of Constitution", "name_hi": "संविधान सभा एवं संविधान निर्माण", "priority": "very_high", "est_hours": 2.5},
+    {"code": "IPE_6_3", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Union Executive (President, PM, Council of Ministers)", "name_hi": "संघीय कार्यपालिका (राष्ट्रपति, प्रधानमंत्री, मंत्रिपरिषद्)", "priority": "very_high", "est_hours": 3.0},
+    {"code": "IPE_6_4", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Parliament", "name_hi": "संसद", "priority": "very_high", "est_hours": 3.0},
+    {"code": "IPE_6_5", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Fundamental Rights, Duties, DPSP", "name_hi": "मौलिक अधिकार, कर्तव्य, नीति निदेशक तत्व", "priority": "very_high", "est_hours": 3.5},
+    {"code": "IPE_6_6", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Constitutional Amendments", "name_hi": "संविधान संशोधन", "priority": "high", "est_hours": 2.0},
+    {"code": "IPE_6_7", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Supreme Court and Judicial System", "name_hi": "सर्वोच्च न्यायालय एवं न्यायिक व्यवस्था", "priority": "high", "est_hours": 2.5},
+    {"code": "IPE_6_8", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Indian Economy", "name_hi": "भारतीय अर्थव्यवस्था", "priority": "high", "est_hours": 4.0},
+    {"code": "IPE_6_9", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Industrial Development, Foreign Trade, Import/Export", "name_hi": "औद्योगिक विकास, विदेशी व्यापार, आयात/निर्यात", "priority": "medium", "est_hours": 2.0},
+    {"code": "IPE_6_10", "subject_code": "INDIA_POLITY_ECONOMY", "name_en": "Financial Institutions (RBI, SEBI, NSE, NBFC)", "name_hi": "वित्तीय संस्थाएँ (RBI, SEBI, NSE, NBFC)", "priority": "high", "est_hours": 2.5},
+
+    {"code": "SCI_7_1", "subject_code": "SCIENCE_TECH", "name_en": "Basic Principles of Science (Physics)", "name_hi": "विज्ञान के मूल सिद्धांत (भौतिकी)", "priority": "high", "est_hours": 3.0},
+    {"code": "SCI_7_2", "subject_code": "SCIENCE_TECH", "name_en": "Chemistry basics (atoms, elements, acids/bases)", "name_hi": "रसायन विज्ञान मूल बातें", "priority": "high", "est_hours": 2.5},
+    {"code": "SCI_7_3", "subject_code": "SCIENCE_TECH", "name_en": "Biology (cell, nutrition, human body, diseases)", "name_hi": "जीव विज्ञान (कोशिका, पोषण, मानव शरीर, रोग)", "priority": "high", "est_hours": 3.5},
+    {"code": "SCI_7_4", "subject_code": "SCIENCE_TECH", "name_en": "Indian scientific institutions & space technology", "name_hi": "भारतीय वैज्ञानिक संस्थाएँ एवं अंतरिक्ष प्रौद्योगिकी", "priority": "very_high", "est_hours": 3.0},
+    {"code": "SCI_7_5", "subject_code": "SCIENCE_TECH", "name_en": "Environment and Biodiversity", "name_hi": "पर्यावरण एवं जैव विविधता", "priority": "very_high", "est_hours": 3.0},
+    {"code": "SCI_7_6", "subject_code": "SCIENCE_TECH", "name_en": "Pollution, Natural Disasters and Management", "name_hi": "प्रदूषण, प्राकृतिक आपदाएँ एवं प्रबंधन", "priority": "high", "est_hours": 2.5},
+    {"code": "SCI_7_7", "subject_code": "SCIENCE_TECH", "name_en": "Health Policy, AYUSH, Vaccination Programmes", "name_hi": "स्वास्थ्य नीति, AYUSH, टीकाकरण कार्यक्रम", "priority": "high", "est_hours": 2.5},
+    {"code": "SCI_7_8", "subject_code": "SCIENCE_TECH", "name_en": "Biotechnology, AI, Robotics, Patents", "name_hi": "जैव प्रौद्योगिकी, एआई, रोबोटिक्स, पेटेंट", "priority": "high", "est_hours": 2.0},
+    {"code": "SCI_7_9", "subject_code": "SCIENCE_TECH", "name_en": "Conventional and Non-conventional Energy", "name_hi": "पारंपरिक एवं गैर-पारंपरिक ऊर्जा", "priority": "high", "est_hours": 2.0},
+
+    {"code": "CA_8_1", "subject_code": "CURRENT_AFFAIRS", "name_en": "Important personalities and places (last 12 months)", "name_hi": "महत्वपूर्ण हस्तियाँ एवं स्थल (अंतिम 12 माह)", "priority": "high", "est_hours": 5.0},
+    {"code": "CA_8_2", "subject_code": "CURRENT_AFFAIRS", "name_en": "Major national and international events", "name_hi": "प्रमुख राष्ट्रीय एवं अंतर्राष्ट्रीय घटनाक्रम", "priority": "high", "est_hours": 8.0},
+    {"code": "CA_8_3", "subject_code": "CURRENT_AFFAIRS", "name_en": "MP current affairs", "name_hi": "मध्य प्रदेश समसामयिकी", "priority": "very_high", "est_hours": 8.0},
+    {"code": "CA_8_4", "subject_code": "CURRENT_AFFAIRS", "name_en": "Sports institutes, competitions, awards", "name_hi": "खेल संस्थाएँ, प्रतियोगिताएँ, पुरस्कार", "priority": "medium", "est_hours": 3.0},
+
+    {"code": "ICT_9_1", "subject_code": "ICT", "name_en": "Electronics and ICT basics", "name_hi": "इलेक्ट्रॉनिक्स एवं ICT मूल बातें", "priority": "medium", "est_hours": 2.0},
+    {"code": "ICT_9_2", "subject_code": "ICT", "name_en": "Robotics, AI, Cyber Security", "name_hi": "रोबोटिक्स, एआई, साइबर सुरक्षा", "priority": "high", "est_hours": 2.5},
+    {"code": "ICT_9_3", "subject_code": "ICT", "name_en": "E-Governance", "name_hi": "ई-गवर्नेंस", "priority": "high", "est_hours": 2.0},
+    {"code": "ICT_9_4", "subject_code": "ICT", "name_en": "Internet and Social Networking", "name_hi": "इंटरनेट एवं सोशल नेटवर्किंग", "priority": "low", "est_hours": 1.0},
+    {"code": "ICT_9_5", "subject_code": "ICT", "name_en": "E-commerce", "name_hi": "ई-कॉमर्स", "priority": "medium", "est_hours": 1.5},
+
+    {"code": "CB_10_1", "subject_code": "CONSTITUTIONAL_BODIES", "name_en": "Election Commission of India & State EC", "name_hi": "भारत निर्वाचन आयोग एवं राज्य निर्वाचन आयोग", "priority": "high", "est_hours": 2.0},
+    {"code": "CB_10_2", "subject_code": "CONSTITUTIONAL_BODIES", "name_en": "UPSC and MPPSC", "name_hi": "UPSC एवं MPPSC", "priority": "high", "est_hours": 1.5},
+    {"code": "CB_10_3", "subject_code": "CONSTITUTIONAL_BODIES", "name_en": "CAG, NITI Aayog, Finance Commission", "name_hi": "CAG, नीति आयोग, वित्त आयोग", "priority": "high", "est_hours": 2.0},
+    {"code": "CB_10_4", "subject_code": "CONSTITUTIONAL_BODIES", "name_en": "NHRC, NCW, NCPCR, NCSC, NCST, NCBC", "name_hi": "NHRC, NCW, NCPCR, NCSC, NCST, NCBC", "priority": "medium", "est_hours": 2.0},
+    {"code": "CB_10_5", "subject_code": "CONSTITUTIONAL_BODIES", "name_en": "CVC, Information Commission, Lokpal, NGT", "name_hi": "CVC, सूचना आयोग, लोकपाल, NGT", "priority": "medium", "est_hours": 2.0},
+
+    {"code": "APT_1", "subject_code": "APTITUDE", "name_en": "Comprehension", "name_hi": "बोध कौशल", "priority": "high", "est_hours": 6.0},
+    {"code": "APT_2", "subject_code": "APTITUDE", "name_en": "Logical reasoning and analytical ability", "name_hi": "तार्किक विवेचन एवं विश्लेषणात्मक क्षमता", "priority": "very_high", "est_hours": 10.0},
+    {"code": "APT_3", "subject_code": "APTITUDE", "name_en": "Decision making and problem solving", "name_hi": "निर्णय निर्माण एवं समस्या समाधान", "priority": "high", "est_hours": 4.0},
+    {"code": "APT_4", "subject_code": "APTITUDE", "name_en": "General mental ability", "name_hi": "सामान्य मानसिक योग्यता", "priority": "high", "est_hours": 5.0},
+    {"code": "APT_5", "subject_code": "APTITUDE", "name_en": "Basic numeracy (Class X level)", "name_hi": "प्राथमिक संख्या ज्ञान (कक्षा X स्तर)", "priority": "very_high", "est_hours": 10.0},
+    {"code": "APT_6", "subject_code": "APTITUDE", "name_en": "Data interpretation (charts, graphs, tables)", "name_hi": "आँकड़ा विश्लेषण", "priority": "high", "est_hours": 5.0},
+
+    {"code": "HND_1", "subject_code": "HINDI_COMPREHENSION", "name_en": "Hindi passages (Class X level)", "name_hi": "हिन्दी गद्यांश (कक्षा X स्तर)", "priority": "very_high", "est_hours": 15.0}
+  ],
+
+  "mcqs": [
+    {"id": "mcq_polity_01", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_1", "difficulty": "easy", "question_en": "Which Act for the first time distinguished between the political and commercial functions of the East India Company?", "question_hi": "किस अधिनियम ने पहली बार ईस्ट इंडिया कंपनी के राजनीतिक एवं व्यावसायिक कार्यों में अंतर किया?", "options_en": ["Regulating Act 1773", "Pitt's India Act 1784", "Charter Act 1813", "Government of India Act 1858"], "options_hi": ["रेगुलेटिंग एक्ट 1773", "पिट्स इंडिया एक्ट 1784", "चार्टर एक्ट 1813", "गवर्नमेंट ऑफ इंडिया एक्ट 1858"], "correct_index": 1, "explanation_en": "Pitt's India Act 1784 created the Board of Control for political affairs and left commercial affairs with the Court of Directors.", "explanation_hi": "पिट्स इंडिया एक्ट 1784 ने राजनीतिक मामलों हेतु बोर्ड ऑफ कंट्रोल की स्थापना की एवं व्यावसायिक मामले कोर्ट ऑफ डायरेक्टर्स के पास रखे।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_02", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_1", "difficulty": "easy", "question_en": "The Supreme Court at Calcutta was established by which Act?", "question_hi": "कलकत्ता में सर्वोच्च न्यायालय की स्थापना किस अधिनियम द्वारा हुई?", "options_en": ["Regulating Act 1773", "Charter Act 1833", "Act of 1781", "Pitt's India Act 1784"], "options_hi": ["रेगुलेटिंग एक्ट 1773", "चार्टर एक्ट 1833", "एक्ट ऑफ 1781", "पिट्स इंडिया एक्ट 1784"], "correct_index": 0, "explanation_en": "The Regulating Act of 1773 provided for it; the Supreme Court was established in 1774 with Sir Elijah Impey as the first Chief Justice.", "explanation_hi": "रेगुलेटिंग एक्ट 1773 द्वारा प्रावधान; सर्वोच्च न्यायालय 1774 में स्थापित, सर एलिजा इम्पे प्रथम मुख्य न्यायाधीश।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_03", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_1", "difficulty": "easy", "question_en": "Which Act made the Governor-General of Bengal the Governor-General of India?", "question_hi": "किस अधिनियम ने बंगाल के गवर्नर-जनरल को भारत का गवर्नर-जनरल बनाया?", "options_en": ["Charter Act 1813", "Charter Act 1833", "Charter Act 1853", "Government of India Act 1858"], "options_hi": ["चार्टर एक्ट 1813", "चार्टर एक्ट 1833", "चार्टर एक्ट 1853", "गवर्नमेंट ऑफ इंडिया एक्ट 1858"], "correct_index": 1, "explanation_en": "The Charter Act of 1833. Lord William Bentinck became the first Governor-General of India.", "explanation_hi": "चार्टर एक्ट 1833। लॉर्ड विलियम बेंटिक प्रथम भारत के गवर्नर-जनरल बने।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_04", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_1", "difficulty": "medium", "question_en": "Open competition for civil services was introduced by which Act?", "question_hi": "सिविल सेवा हेतु खुला प्रतियोगिता परीक्षा किस अधिनियम द्वारा शुरू की गई?", "options_en": ["Charter Act 1833", "Charter Act 1853", "Indian Councils Act 1861", "Government of India Act 1919"], "options_hi": ["चार्टर एक्ट 1833", "चार्टर एक्ट 1853", "इंडियन काउंसिल्स एक्ट 1861", "गवर्नमेंट ऑफ इंडिया एक्ट 1919"], "correct_index": 1, "explanation_en": "The Charter Act of 1853 also separated the legislative and executive functions of the Governor-General's Council.", "explanation_hi": "चार्टर एक्ट 1853 ने गवर्नर-जनरल परिषद के विधायी एवं कार्यकारी कार्यों को अलग किया।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_05", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_1", "difficulty": "medium", "question_en": "Separate electorates for Muslims were introduced by", "question_hi": "मुस्लिमों के लिए पृथक निर्वाचन मंडल किसने शुरू किया?", "options_en": ["Indian Councils Act 1892", "Indian Councils Act 1909", "Government of India Act 1919", "Government of India Act 1935"], "options_hi": ["इंडियन काउंसिल्स एक्ट 1892", "इंडियन काउंसिल्स एक्ट 1909", "गवर्नमेंट ऑफ इंडिया एक्ट 1919", "गवर्नमेंट ऑफ इंडिया एक्ट 1935"], "correct_index": 1, "explanation_en": "Morley-Minto Reforms of 1909 (Indian Councils Act 1909) legalised communal representation.", "explanation_hi": "मॉर्ले-मिंटो सुधार 1909 ने सांप्रदायिक प्रतिनिधित्व को कानूनी मान्यता दी।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_06", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_1", "difficulty": "easy", "question_en": "Dyarchy in the provinces was introduced by", "question_hi": "प्रांतों में द्वैध शासन किसने शुरू किया?", "options_en": ["Act of 1909", "Act of 1919", "Act of 1935", "Act of 1947"], "options_hi": ["एक्ट 1909", "एक्ट 1919", "एक्ट 1935", "एक्ट 1947"], "correct_index": 1, "explanation_en": "Government of India Act 1919 (Montagu-Chelmsford) divided subjects into transferred and reserved.", "explanation_hi": "गवर्नमेंट ऑफ इंडिया एक्ट 1919 (मोंटाग्यू-चेम्सफोर्ड) ने विषयों को स्थानांतरित एवं आरक्षित में बाँटा।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_07", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_1", "difficulty": "medium", "question_en": "Provincial autonomy was granted by", "question_hi": "प्रांतीय स्वशासन किस अधिनियम द्वारा प्रदान किया गया?", "options_en": ["Act of 1919", "Act of 1935", "Indian Independence Act 1947", "Constitution 1950"], "options_hi": ["एक्ट 1919", "एक्ट 1935", "इंडियन इंडिपेंडेंस एक्ट 1947", "संविधान 1950"], "correct_index": 1, "explanation_en": "GoI Act 1935 abolished dyarchy in provinces and introduced provincial autonomy. Dyarchy was moved to the Centre (which never came into being).", "explanation_hi": "एक्ट 1935 ने प्रांतों में द्वैध शासन समाप्त कर प्रांतीय स्वशासन दिया।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_08", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_2", "difficulty": "easy", "question_en": "The Constituent Assembly was constituted under the plan", "question_hi": "संविधान सभा किस योजना के तहत गठित हुई?", "options_en": ["Wavell Plan", "Cripps Mission", "Cabinet Mission 1946", "Mountbatten Plan"], "options_hi": ["वेवल योजना", "क्रिप्स मिशन", "कैबिनेट मिशन 1946", "माउंटबेटन योजना"], "correct_index": 2, "explanation_en": "The Cabinet Mission Plan of 1946.", "explanation_hi": "कैबिनेट मिशन योजना 1946।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_09", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_2", "difficulty": "easy", "question_en": "First sitting of the Constituent Assembly was on", "question_hi": "संविधान सभा की प्रथम बैठक कब हुई?", "options_en": ["9 December 1946", "11 December 1946", "13 December 1946", "26 November 1949"], "options_hi": ["9 दिसंबर 1946", "11 दिसंबर 1946", "13 दिसंबर 1946", "26 नवंबर 1949"], "correct_index": 0, "explanation_en": "9 December 1946. Dr Sachchidananda Sinha presided (interim). Dr Rajendra Prasad elected permanent President on 11 December 1946.", "explanation_hi": "9 दिसंबर 1946। डॉ. सच्चिदानंद सिन्हा (अंतरिम) अध्यक्ष। 11 दिसंबर 1946 को डॉ. राजेंद्र प्रसाद स्थायी अध्यक्ष निर्वाचित।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_10", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_2", "difficulty": "easy", "question_en": "The Objectives Resolution was moved by", "question_hi": "उद्देश्य प्रस्ताव किसने प्रस्तुत किया?", "options_en": ["Sardar Patel", "Dr B.R. Ambedkar", "Jawaharlal Nehru", "Dr Rajendra Prasad"], "options_hi": ["सरदार पटेल", "डॉ. बी.आर. अंबेडकर", "जवाहरलाल नेहरू", "डॉ. राजेंद्र प्रसाद"], "correct_index": 2, "explanation_en": "Moved by Nehru on 13 December 1946, adopted on 22 January 1947. Later became the Preamble.", "explanation_hi": "नेहरू द्वारा 13 दिसंबर 1946 को प्रस्तुत, 22 जनवरी 1947 को स्वीकृत। बाद में प्रस्तावना बना।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_11", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_2", "difficulty": "easy", "question_en": "The Drafting Committee of the Constituent Assembly was chaired by", "question_hi": "संविधान सभा की प्रारूपण समिति के अध्यक्ष कौन थे?", "options_en": ["Jawaharlal Nehru", "Sardar Patel", "Dr B.R. Ambedkar", "Alladi Krishnaswami Ayyar"], "options_hi": ["जवाहरलाल नेहरू", "सरदार पटेल", "डॉ. बी.आर. अंबेडकर", "अल्लादी कृष्णास्वामी अय्यर"], "correct_index": 2, "explanation_en": "Constituted on 29 August 1947, 7 members, Ambedkar as Chairperson.", "explanation_hi": "29 अगस्त 1947 को गठित, 7 सदस्य, अंबेडकर अध्यक्ष।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_12", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_2", "difficulty": "medium", "question_en": "The Constitution of India was adopted on", "question_hi": "भारत का संविधान कब अंगीकृत हुआ?", "options_en": ["15 August 1947", "26 November 1949", "26 January 1950", "1 August 1949"], "options_hi": ["15 अगस्त 1947", "26 नवंबर 1949", "26 जनवरी 1950", "1 अगस्त 1949"], "correct_index": 1, "explanation_en": "Adopted on 26 November 1949; came into full force on 26 January 1950.", "explanation_hi": "26 नवंबर 1949 को अंगीकृत; 26 जनवरी 1950 से पूर्ण रूप से लागू।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_13", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_2", "difficulty": "medium", "question_en": "The parliamentary system of government in India is borrowed from", "question_hi": "भारत में संसदीय शासन प्रणाली किससे ली गई?", "options_en": ["USA", "UK", "Ireland", "Canada"], "options_hi": ["USA", "UK", "आयरलैंड", "कनाडा"], "correct_index": 1, "explanation_en": "UK. FR from USA, DPSP from Ireland, emergency from Germany, concurrent list from Australia.", "explanation_hi": "UK। मौलिक अधिकार USA से, DPSP आयरलैंड से, आपातकाल जर्मनी से, समवर्ती सूची ऑस्ट्रेलिया से।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_14", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_2", "difficulty": "hard", "question_en": "'Procedure established by law' in Article 21 is borrowed from", "question_hi": "अनुच्छेद 21 में 'विधि द्वारा स्थापित प्रक्रिया' किससे ली गई?", "options_en": ["USA", "UK", "Japan", "Canada"], "options_hi": ["USA", "UK", "जापान", "कनाडा"], "correct_index": 2, "explanation_en": "Japan. The US has 'due process of law'.", "explanation_hi": "जापान। USA में 'due process of law' है।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_15", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_5", "difficulty": "easy", "question_en": "Which Article defines 'State' for the purpose of Fundamental Rights?", "question_hi": "मौलिक अधिकारों के प्रयोजन हेतु 'राज्य' को किस अनुच्छेद में परिभाषित किया गया है?", "options_en": ["Article 12", "Article 13", "Article 14", "Article 19"], "options_hi": ["अनुच्छेद 12", "अनुच्छेद 13", "अनुच्छेद 14", "अनुच्छेद 19"], "correct_index": 0, "explanation_en": "Article 12.", "explanation_hi": "अनुच्छेद 12।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_16", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_5", "difficulty": "medium", "question_en": "Right to Privacy was declared a fundamental right by the Supreme Court in", "question_hi": "गोपनीयता के अधिकार को मौलिक अधिकार किस मामले में घोषित किया गया?", "options_en": ["Kesavananda Bharati case", "Maneka Gandhi case", "Puttaswamy case (2017)", "Golak Nath case"], "options_hi": ["केशवानंद भारती मामला", "मनेका गांधी मामला", "पुट्टस्वामी मामला (2017)", "गोलक नाथ मामला"], "correct_index": 2, "explanation_en": "Justice K.S. Puttaswamy v. Union of India, 2017 — 9-judge bench unanimously held privacy as part of Article 21.", "explanation_hi": "जस्टिस के.एस. पुट्टस्वामी बनाम यूनियन ऑफ इंडिया, 2017 — 9-न्यायाधीश पीठ ने गोपनीयता को अनुच्छेद 21 का भाग घोषित किया।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_17", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_5", "difficulty": "medium", "question_en": "The writ of Habeas Corpus is issued", "question_hi": "हेबियस कॉर्पस रिट किस हेतु जारी होता है?", "options_en": ["For production of a person detained", "To command a public authority to do its duty", "To quash an order of a lower court", "To restrain a person from holding an office"], "options_hi": ["हिरासत में व्यक्ति को पेश करने हेतु", "सार्वजनिक प्राधिकरण को कर्तव्य करने का आदेश", "निचली न्यायालय के आदेश को रद्द करने हेतु", "किसी को पद धारण से रोकने हेतु"], "correct_index": 0, "explanation_en": "Habeas Corpus = 'You may have the body'. Issued for production of a person unlawfully detained.", "explanation_hi": "हेबियस कॉर्पस = 'तुम्हारे पास शरीर हो'। गैर-कानूनी हिरासत में व्यक्ति को पेश करने हेतु।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_18", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_5", "difficulty": "medium", "question_en": "Article 32 was called the 'heart and soul of the Constitution' by", "question_hi": "अनुच्छेद 32 को 'संविधान की आत्मा और हृदय' किसने कहा?", "options_en": ["Mahatma Gandhi", "Jawaharlal Nehru", "Dr B.R. Ambedkar", "Sardar Patel"], "options_hi": ["महात्मा गांधी", "जवाहरलाल नेहरू", "डॉ. बी.आर. अंबेडकर", "सरदार पटेल"], "correct_index": 2, "explanation_en": "Dr Ambedkar, in the Constituent Assembly debates.", "explanation_hi": "डॉ. अंबेडकर, संविधान सभा वाद-विवाद में।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_19", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_5", "difficulty": "easy", "question_en": "Fundamental Duties were added by", "question_hi": "मौलिक कर्तव्य किस संशोधन द्वारा जोड़े गए?", "options_en": ["42nd Amendment", "44th Amendment", "73rd Amendment", "86th Amendment"], "options_hi": ["42वां संशोधन", "44वां संशोधन", "73वां संशोधन", "86वां संशोधन"], "correct_index": 0, "explanation_en": "42nd Amendment 1976 (Indira Gandhi government), on recommendation of Swaran Singh Committee. 11th duty added by 86th Amendment 2002.", "explanation_hi": "42वां संशोधन 1976 (स्वरण सिंह समिति सिफारिश)। 11वां कर्तव्य 86वें संशोधन 2002 द्वारा।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_20", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_3", "difficulty": "medium", "question_en": "The President of India is elected by an Electoral College consisting of", "question_hi": "भारत के राष्ट्रपति का निर्वाचन मंडल किससे मिलकर बनता है?", "options_en": ["Only members of Parliament", "Only members of State Legislative Assemblies", "Elected MPs + elected MLAs of States + MLAs of Delhi & Puducherry", "All MPs + all MLAs"], "options_hi": ["केवल सांसद", "केवल राज्य विधानसभा सदस्य", "निर्वाचित सांसद + राज्यों के निर्वाचित विधायक + दिल्ली एवं पुडुच्चेरी के विधायक", "सभी सांसद + सभी विधायक"], "correct_index": 2, "explanation_en": "Proportional representation by single transferable vote. Nominated members not included. MLAs of Delhi and Puducherry included by 70th Amendment 1992.", "explanation_hi": "एकल संक्रमणीय मत द्वारा आनुपातिक प्रतिनिधित्व। मनोनीत सदस्य शामिल नहीं। दिल्ली एवं पुडुच्चेरी के विधायक 70वें संशोधन 1992 द्वारा शामिल।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_21", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_4", "difficulty": "easy", "question_en": "A Money Bill can be introduced only in", "question_hi": "धन विधेयक केवल कहाँ प्रस्तुत किया जा सकता है?", "options_en": ["Rajya Sabha", "Lok Sabha", "Joint session", "Either House"], "options_hi": ["राज्यसभा", "लोकसभा", "संयुक्त बैठक", "किसी भी सदन"], "correct_index": 1, "explanation_en": "Article 109. Lok Sabha only, on recommendation of the President. Rajya Sabha can only suggest amendments within 14 days.", "explanation_hi": "अनुच्छेद 109। केवल लोकसभा, राष्ट्रपति की सिफारिश पर। राज्यसभा 14 दिन में संशोधन सुझा सकती है।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_22", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_4", "difficulty": "medium", "question_en": "The quorum to hold a meeting of the Lok Sabha is", "question_hi": "लोकसभा की बैठक हेतु गणपूर्ति क्या है?", "options_en": ["One-fifth of total members", "One-tenth of total members", "One-third of total members", "Half of total members"], "options_hi": ["कुल सदस्यों का एक-पाँचवां", "कुल सदस्यों का एक-दसवां", "कुल सदस्यों का एक-तिहाई", "कुल सदस्यों का आधा"], "correct_index": 1, "explanation_en": "Article 100(3). One-tenth = 55 of 545 (current).", "explanation_hi": "अनुच्छेद 100(3)। एक-दसवां = 545 में से 55 (वर्तमान)।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_polity_23", "subject_code": "INDIA_POLITY_ECONOMY", "topic_code": "IPE_6_6", "difficulty": "easy", "question_en": "The 73rd Amendment Act gave constitutional status to Panchayati Raj in the year", "question_hi": "73वां संशोधन अधिनियम किस वर्ष पंचायती राज को संवैधानिक दर्जा देता है?", "options_en": ["1989", "1992", "1993", "1995"], "options_hi": ["1989", "1992", "1993", "1995"], "correct_index": 1, "explanation_en": "Passed in 1992, came into force on 24 April 1993. 11th Schedule added.", "explanation_hi": "1992 में पारित, 24 अप्रैल 1993 को लागू। 11वीं अनुसूची जोड़ी गई।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_polity_24", "subject_code": "MP_POLITY_ECONOMY", "topic_code": "MPE_5A_1", "difficulty": "easy", "question_en": "The Madhya Pradesh High Court has its principal seat at", "question_hi": "मध्य प्रदेश उच्च न्यायालय का मुख्य स्थान कहाँ है?", "options_en": ["Bhopal", "Gwalior", "Indore", "Jabalpur"], "options_hi": ["भोपाल", "ग्वालियर", "इंदौर", "जबलपुर"], "correct_index": 3, "explanation_en": "Jabalpur (established 1956). Benches at Indore (1976) and Gwalior (2005).", "explanation_hi": "जबलपुर (1956 में स्थापित)। इंदौर (1976) एवं ग्वालियर (2005) में बेंच।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_polity_25", "subject_code": "MP_POLITY_ECONOMY", "topic_code": "MPE_5A_1", "difficulty": "easy", "question_en": "The number of elected members in the Madhya Pradesh Legislative Assembly is", "question_hi": "मध्य प्रदेश विधानसभा में निर्वाचित सदस्यों की संख्या कितनी है?", "options_en": ["230", "231", "240", "245"], "options_hi": ["230", "231", "240", "245"], "correct_index": 0, "explanation_en": "230 elected members. 1 Anglo-Indian nominated until 2020, now abolished by 104th Amendment 2019.", "explanation_hi": "230 निर्वाचित सदस्य। 1 एंग्लो-इंडियन मनोनीत (2020 तक), 104वें संशोधन 2019 द्वारा समाप्त।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_history_01", "subject_code": "MP_HISTORY_CULTURE", "topic_code": "MPH_1_1", "difficulty": "easy", "question_en": "The Khajuraho temples were built by the rulers of which dynasty?", "question_hi": "खजुराहो मंदिर किस राजवंश के शासकों द्वारा निर्मित हैं?", "options_en": ["Parmara", "Chandela", "Gond", "Holkar"], "options_hi": ["परमार", "चंदेल", "गोंड", "होल्कर"], "correct_index": 1, "explanation_en": "Chandela rulers, 950-1050 AD. UNESCO World Heritage Site (1986).", "explanation_hi": "चंदेल शासक, 950-1050 ई.। यूनेस्को विश्व धरोहर (1986)।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_history_02", "subject_code": "MP_HISTORY_CULTURE", "topic_code": "MPH_1_3", "difficulty": "easy", "question_en": "The Sanchi Stupa is located in which district of MP?", "question_hi": "सांची स्तूप मध्य प्रदेश के किस जिले में स्थित है?", "options_en": ["Bhopal", "Raisen", "Vidisha", "Sagar"], "options_hi": ["भोपाल", "रायसेन", "विदिशा", "सागर"], "correct_index": 1, "explanation_en": "Raisen district. Originally commissioned by Emperor Ashoka, developed by Shungas and Satavahanas.", "explanation_hi": "रायसेन जिला। मूल रूप से सम्राट अशोक द्वारा, शुंग एवं सातवाहन द्वारा विकसित।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_history_03", "subject_code": "MP_HISTORY_CULTURE", "topic_code": "MPH_1_4", "difficulty": "easy", "question_en": "Which is the largest tribe in MP by population?", "question_hi": "जनसंख्या के अनुसार मध्य प्रदेश की सबसे बड़ी जनजाति कौन सी है?", "options_en": ["Bhil", "Gond", "Baiga", "Korku"], "options_hi": ["भील", "गोंड", "बैगा", "कोरकू"], "correct_index": 1, "explanation_en": "Gond (about 35-40% of MP's tribal population). Bhil is second.", "explanation_hi": "गोंड (मध्य प्रदेश की जनजातीय जनसंख्या का लगभग 35-40%)। भील द्वितीय।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_history_04", "subject_code": "MP_HISTORY_CULTURE", "topic_code": "MPH_1_5", "difficulty": "medium", "question_en": "The Bhagoria Haat festival is associated with which tribe?", "question_hi": "भगोरिया हाट उत्सव किस जनजाति से संबंधित है?", "options_en": ["Gond", "Baiga", "Bhil", "Sahariya"], "options_hi": ["गोंड", "बैगा", "भील", "सहरिया"], "correct_index": 2, "explanation_en": "Bhil (and Bhilala) tribes of Jhabua-Alirajpur region. Unique festival-cum-marriage market held before Holi.", "explanation_hi": "झाबुआ-अलीराजपुर क्षेत्र की भील (एवं भीलाला) जनजाति। होली से पहले आयोजित अनोखा उत्सव-विवाह बाजार।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_history_05", "subject_code": "MP_HISTORY_CULTURE", "topic_code": "MPH_1_1", "difficulty": "medium", "question_en": "Rani Durgavati was the queen of which dynasty?", "question_hi": "रानी दुर्गावती किस राजवंश की रानी थीं?", "options_en": ["Parmara", "Chandela", "Gond", "Bundela"], "options_hi": ["परमार", "चंदेल", "गोंड", "बुंदेला"], "correct_index": 2, "explanation_en": "Gond dynasty of Garha-Mandla (capital: Singorgarh, then Chauragarh). Fought Mughal general Asaf Khan in 1564.", "explanation_hi": "गढ़ा-मंडला के गोंड राजवंश (राजधानी: सिंगोरगढ़, फिर चौरागढ़)। 1564 में मुगल सेनापति आसफ खान से युद्ध।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_history_06", "subject_code": "MP_HISTORY_CULTURE", "topic_code": "MPH_1_1", "difficulty": "medium", "question_en": "Ahilyabai Holkar was the queen of which princely state?", "question_hi": "अहिल्याबाई होल्कर किस रियासत की रानी थीं?", "options_en": ["Gwalior", "Bhopal", "Indore", "Rewa"], "options_hi": ["ग्वालियर", "भोपाल", "इंदौर", "रीवा"], "correct_index": 2, "explanation_en": "Indore (Holkar dynasty). Ruled 1767-1795 from Maheshwar (her capital on Narmada).", "explanation_hi": "इंदौर (होल्कर राजवंश)। 1767-1795 तक महेश्वर (नर्मदा तट राजधानी) से शासन।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_geog_01", "subject_code": "MP_GEOGRAPHY", "topic_code": "MPG_3_1", "difficulty": "easy", "question_en": "Which river is known as the 'lifeline of Madhya Pradesh'?", "question_hi": "किस नदी को 'मध्य प्रदेश का जीवन रेखा' कहा जाता है?", "options_en": ["Tapti", "Narmada", "Chambal", "Betwa"], "options_hi": ["ताप्ती", "नर्मदा", "चंबल", "बेतवा"], "correct_index": 1, "explanation_en": "Narmada flows east-to-west across the state, total length 1077 km.", "explanation_hi": "नर्मदा राज्य में पूर्व से पश्चिम बहती है, कुल लंबाई 1077 किमी।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_geog_02", "subject_code": "MP_GEOGRAPHY", "topic_code": "MPG_3_5", "difficulty": "medium", "question_en": "The Bargi Dam is constructed on which river?", "question_hi": "बरगी बाँध किस नदी पर निर्मित है?", "options_en": ["Narmada", "Tapti", "Chambal", "Betwa"], "options_hi": ["नर्मदा", "ताप्ती", "चंबल", "बेतवा"], "correct_index": 0, "explanation_en": "Bargi is on the Narmada near Jabalpur. One of the first completed major dams on Narmada.", "explanation_hi": "बरगी नर्मदा पर जबलपुर के पास। नर्मदा पर पहले पूर्ण हुए प्रमुख बाँधों में से एक।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_geog_03", "subject_code": "MP_GEOGRAPHY", "topic_code": "MPG_3_3", "difficulty": "easy", "question_en": "Panna in MP is famous for which mineral?", "question_hi": "मध्य प्रदेश में पन्ना किस खनिज के लिए प्रसिद्ध है?", "options_en": ["Iron ore", "Bauxite", "Diamond", "Copper"], "options_hi": ["लौह अयस्क", "बॉक्साइट", "हीरा", "तांबा"], "correct_index": 2, "explanation_en": "Diamond. MP produces ~90% of India's diamond from Panna mines.", "explanation_hi": "हीरा। मध्य प्रदेश भारत के कुल हीरा उत्पादन का लगभग 90% पन्ना से देता है।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_geog_04", "subject_code": "MP_GEOGRAPHY", "topic_code": "MPG_3_6", "difficulty": "easy", "question_en": "The 'Soyabean State' of India is", "question_hi": "भारत का 'सोयाबीन राज्य' कौन है?", "options_en": ["Maharashtra", "Madhya Pradesh", "Rajasthan", "Gujarat"], "options_hi": ["महाराष्ट्र", "मध्य प्रदेश", "राजस्थान", "गुजरात"], "correct_index": 1, "explanation_en": "MP produces ~50% of India's soyabean. Indore is the major processing hub.", "explanation_hi": "मध्य प्रदेश भारत के सोयाबीन का लगभग 50% उत्पादन। इंदौर प्रमुख प्रसंस्करण केंद्र।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_mp_geog_05", "subject_code": "MP_GEOGRAPHY", "topic_code": "MPG_3_3", "difficulty": "medium", "question_en": "Which coal belt in MP is called the 'energy capital of India'?", "question_hi": "मध्य प्रदेश का कौन सा कोयला बेल्ट 'भारत की ऊर्जा राजधानी' कहलाता है?", "options_en": ["Sarni", "Singrauli", "Pench valley", "Korba"], "options_hi": ["सरनी", "सिंगरौली", "पेंच घाटी", "कोरबा"], "correct_index": 1, "explanation_en": "Singrauli coal belt. Houses multiple NTPC, Coal India, and private power plants.", "explanation_hi": "सिंगरौली कोयला बेल्ट। कई NTPC, कोल इंडिया एवं निजी बिजली संयंत्र स्थित।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_science_01", "subject_code": "SCIENCE_TECH", "topic_code": "SCI_7_4", "difficulty": "easy", "question_en": "ISRO's headquarters is located at", "question_hi": "ISRO का मुख्यालय कहाँ स्थित है?", "options_en": ["New Delhi", "Bengaluru", "Hyderabad", "Thiruvananthapuram"], "options_hi": ["नई दिल्ली", "बेंगलुरु", "हैदराबाद", "तिरुवनंतपुरम"], "correct_index": 1, "explanation_en": "Bengaluru (Antariksh Bhavan). Established 1969; chairman is also Secretary, Department of Space.", "explanation_hi": "बेंगलुरु (अंतरिक्ष भवन)। 1969 में स्थापित; अध्यक्ष अंतरिक्ष विभाग का सचिव भी।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_science_02", "subject_code": "SCIENCE_TECH", "topic_code": "SCI_7_4", "difficulty": "medium", "question_en": "Mangalyaan (Mars Orbiter Mission) was successfully launched in", "question_hi": "मंगलयान (मार्स ऑर्बिटर मिशन) किस वर्ष सफलतापूर्वक प्रक्षेपित हुआ?", "options_en": ["2012", "2013", "2014", "2016"], "options_hi": ["2012", "2013", "2014", "2016"], "correct_index": 1, "explanation_en": "5 November 2013 by PSLV-C25. India became first country to reach Mars orbit on first attempt.", "explanation_hi": "5 नवंबर 2013, PSLV-C25 द्वारा। भारत पहली बार में मंगल कक्षा में पहुँचने वाला प्रथम देश।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_science_03", "subject_code": "SCIENCE_TECH", "topic_code": "SCI_7_3", "difficulty": "easy", "question_en": "Which vitamin is synthesized in human skin on exposure to sunlight?", "question_hi": "सूर्य प्रकाश की किरणों के संपर्क से मानव त्वचा में कौन सा विटामिन संश्लेषित होता है?", "options_en": ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin D"], "options_hi": ["विटामिन A", "विटामिन B12", "विटामिन C", "विटामिन D"], "correct_index": 3, "explanation_en": "Vitamin D (cholecalciferol) — synthesized from 7-dehydrocholesterol in skin under UV-B.", "explanation_hi": "विटामिन D (कोलेकैल्सिफेरॉल) — त्वचा के 7-डीहाइड्रोकोलेस्टेरॉल से UV-B के अंतर्गत संश्लेषित।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_science_04", "subject_code": "SCIENCE_TECH", "topic_code": "SCI_7_5", "difficulty": "medium", "question_en": "Which gas is the major greenhouse gas contributing to global warming?", "question_hi": "वैश्विक ताप वृद्धि में सबसे अधिक योगदान देने वाली प्रमुख ग्रीनहाउस गैस कौन सी है?", "options_en": ["Methane", "Carbon dioxide", "Nitrous oxide", "CFC"], "options_hi": ["मीथेन", "कार्बन डाइऑक्साइड", "नाइट्रस ऑक्साइड", "CFC"], "correct_index": 1, "explanation_en": "Carbon dioxide — largest share (~76%) of anthropogenic greenhouse gas emissions.", "explanation_hi": "कार्बन डाइऑक्साइड — मानव-निर्मित ग्रीनहाउस गैस उत्सर्जन का सबसे बड़ा हिस्सा (~76%)।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_apt_01", "subject_code": "APTITUDE", "topic_code": "APT_5", "difficulty": "easy", "question_en": "If the simple interest on Rs. 5,000 for 2 years is Rs. 600, the rate of interest per annum is", "question_hi": "यदि रु. 5,000 पर 2 वर्ष का साधारण ब्याज रु. 600 है, तो वार्षिक ब्याज दर क्या है?", "options_en": ["4%", "5%", "6%", "8%"], "options_hi": ["4%", "5%", "6%", "8%"], "correct_index": 2, "explanation_en": "SI = P×R×T/100 → 600 = 5000×R×2/100 → R = 6%.", "explanation_hi": "SI = P×R×T/100 → 600 = 5000×R×2/100 → R = 6%।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_apt_02", "subject_code": "APTITUDE", "topic_code": "APT_5", "difficulty": "easy", "question_en": "A shopkeeper marks an article 20% above cost and allows 10% discount. His profit percentage is", "question_hi": "एक दुकानदार वस्तु पर क्रय मूल्य से 20% अधिक अंकित करता है एवं 10% छूट देता है। उसका लाभ प्रतिशत है", "options_en": ["8%", "10%", "12%", "15%"], "options_hi": ["8%", "10%", "12%", "15%"], "correct_index": 0, "explanation_en": "Let CP = 100; MP = 120; SP = 120×0.9 = 108. Profit = 8%.", "explanation_hi": "माना CP = 100; MP = 120; SP = 120×0.9 = 108। लाभ = 8%।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_apt_03", "subject_code": "APTITUDE", "topic_code": "APT_2", "difficulty": "easy", "question_en": "Find the next term: 2, 6, 12, 20, 30, ?", "question_hi": "अगला पद ज्ञात करें: 2, 6, 12, 20, 30, ?", "options_en": ["40", "42", "44", "46"], "options_hi": ["40", "42", "44", "46"], "correct_index": 1, "explanation_en": "Differences: 4, 6, 8, 10, 12 → next = 30+12 = 42. Pattern: n(n+1).", "explanation_hi": "अंतर: 4, 6, 8, 10, 12 → अगला = 30+12 = 42। प्रतिरूप: n(n+1)।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_apt_04", "subject_code": "APTITUDE", "topic_code": "APT_4", "difficulty": "medium", "question_en": "If 5th September 2019 was Thursday, what day was 5th October 2019?", "question_hi": "यदि 5 सितंबर 2019 को गुरुवार था, तो 5 अक्टूबर 2019 कौन सा दिन था?", "options_en": ["Thursday", "Friday", "Saturday", "Sunday"], "options_hi": ["गुरुवार", "शुक्रवार", "शनिवार", "रविवार"], "correct_index": 2, "explanation_en": "5 Sept to 5 Oct = 30 days. 30 mod 7 = 2. Thursday + 2 = Saturday.", "explanation_hi": "5 सितंबर से 5 अक्टूबर = 30 दिन। 30 mod 7 = 2। गुरुवार + 2 = शनिवार।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_apt_05", "subject_code": "APTITUDE", "topic_code": "APT_2", "difficulty": "medium", "question_en": "Pointing to a man, Reena said, 'His mother is the only daughter of my mother.' How is the man related to Reena?", "question_hi": "एक व्यक्ति की ओर इशारा करते हुए रीना ने कहा, 'उसकी माँ मेरी माँ की इकलौती बेटी है।' वह व्यक्ति रीना से कैसे संबंधित है?", "options_en": ["Brother", "Son", "Father", "Uncle"], "options_hi": ["भाई", "बेटा", "पिता", "चाचा"], "correct_index": 1, "explanation_en": "'Only daughter of my mother' = Reena herself. So the man's mother is Reena → man is Reena's son.", "explanation_hi": "'मेरी माँ की इकलौती बेटी' = रीना स्वयं। अतः व्यक्ति की माँ रीना है → वह रीना का बेटा है।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_ict_01", "subject_code": "ICT", "topic_code": "ICT_9_2", "difficulty": "easy", "question_en": "Which organization in India is the nodal agency for cyber security incidents?", "question_hi": "भारत में साइबर सुरक्षा घटनाओं हेतु नोडल एजेंसी कौन सी है?", "options_en": ["CERT-In", "NASSCOM", "NIC", "CDAC"], "options_hi": ["CERT-In", "NASSCOM", "NIC", "CDAC"], "correct_index": 0, "explanation_en": "CERT-In (Computer Emergency Response Team - India), under MeitY. Set up in 2004.", "explanation_hi": "CERT-In (कंप्यूटर इमरजेंसी रिस्पांस टीम-इंडिया), MeitY के अंतर्गत। 2004 में स्थापित।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_ict_02", "subject_code": "ICT", "topic_code": "ICT_9_3", "difficulty": "easy", "question_en": "DigiLocker is an initiative under which ministry?", "question_hi": "डिजिलॉकर किस मंत्रालय के अंतर्गत एक पहल है?", "options_en": ["Ministry of Finance", "Ministry of Electronics and IT (MeitY)", "Ministry of Communication", "Ministry of Home Affairs"], "options_hi": ["वित्त मंत्रालय", "इलेक्ट्रॉनिक्स एवं IT मंत्रालय (MeitY)", "संचार मंत्रालय", "गृह मंत्रालय"], "correct_index": 1, "explanation_en": "MeitY. Launched under Digital India programme. Provides document storage to citizens with Aadhaar.", "explanation_hi": "MeitY। डिजिटल इंडिया कार्यक्रम अंतर्गत। आधार से नागरिकों को दस्तावेज़ भंडारण।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_bodies_01", "subject_code": "CONSTITUTIONAL_BODIES", "topic_code": "CB_10_1", "difficulty": "easy", "question_en": "The Chief Election Commissioner of India is appointed by", "question_hi": "भारत के मुख्य चुनाव आयुक्त की नियुक्ति कौन करता है?", "options_en": ["Prime Minister", "Chief Justice of India", "President", "Parliament"], "options_hi": ["प्रधानमंत्री", "भारत के मुख्य न्यायाधीश", "राष्ट्रपति", "संसद"], "correct_index": 2, "explanation_en": "President (Article 324). Since 2023, based on recommendation of a 3-member committee (PM, LoK Sabha opposition leader, Cabinet Minister nominated by PM).", "explanation_hi": "राष्ट्रपति (अनुच्छेद 324)। 2023 से 3-सदस्यीय समिति (प्रधानमंत्री, लोकसभा विपक्षी नेता, प्रधानमंत्री द्वारा मनोनीत कैबिनेट मंत्री) की सिफारिश पर।", "source": "manual", "ai_generated": false},
+
+    {"id": "mcq_bodies_02", "subject_code": "CONSTITUTIONAL_BODIES", "topic_code": "CB_10_3", "difficulty": "medium", "question_en": "NITI Aayog was formed by", "question_hi": "नीति आयोग किसके द्वारा गठित किया गया?", "options_en": ["Constitutional Amendment", "Executive Resolution", "Parliament Act", "Presidential Ordinance"], "options_hi": ["संवैधानिक संशोधन", "कार्यकारी प्रस्ताव", "संसद अधिनियम", "राष्ट्रपतीय अध्यादेश"], "correct_index": 1, "explanation_en": "Executive resolution of 1 January 2015. Replaced Planning Commission (1950). Not constitutional/statutory.", "explanation_hi": "1 जनवरी 2015 के कार्यकारी प्रस्ताव द्वारा। योजना आयोग (1950) का स्थान लिया। संवैधानिक/सांविधिक नहीं।", "source": "manual", "ai_generated": false}
+  ],
+
+  "badges": [
+    {"code": "FIRST_NOTE", "name_en": "First Note", "name_hi": "प्रथम नोट", "description_en": "Created your first note", "description_hi": "अपना पहला नोट बनाया", "icon": "📝", "condition_json": {"type": "notes_count", "min": 1}},
+    {"code": "FIRST_QUIZ", "name_en": "Quiz Rookie", "name_hi": "क्विज़ रूकी", "description_en": "Completed your first quiz", "description_hi": "अपना पहला क्विज़ पूरा किया", "icon": "🎯", "condition_json": {"type": "quizzes_completed", "min": 1}},
+    {"code": "FIRST_MOCK", "name_en": "Mock Brave", "name_hi": "मॉक बहादुर", "description_en": "Attempted your first full mock", "description_hi": "अपना पहला पूर्ण मॉक दिया", "icon": "⚔️", "condition_json": {"type": "mocks_completed", "min": 1}},
+    {"code": "FIRST_PHOTO", "name_en": "Snap Scholar", "name_hi": "स्नैप विद्वान", "description_en": "Uploaded your first study photo", "description_hi": "अपनी पहली अध्ययन तस्वीर अपलोड की", "icon": "📸", "condition_json": {"type": "photos_uploaded", "min": 1}},
+    {"code": "STREAK_7", "name_en": "Week Warrior", "name_hi": "सप्ताह योद्धा", "description_en": "Maintained a 7-day streak", "description_hi": "7-दिन की स्ट्रीक बनाई रखी", "icon": "🔥", "condition_json": {"type": "streak", "min": 7}},
+    {"code": "STREAK_30", "name_en": "Month Marathoner", "name_hi": "मास मैराथनर", "description_en": "Maintained a 30-day streak", "description_hi": "30-दिन की स्ट्रीक बनाई रखी", "icon": "🏆", "condition_json": {"type": "streak", "min": 30}},
+    {"code": "STREAK_60", "name_en": "Iron Will", "name_hi": "लौह इच्छा", "description_en": "Maintained a 60-day streak", "description_hi": "60-दिन की स्ट्रीक बनाई रखी", "icon": "💪", "condition_json": {"type": "streak", "min": 60}},
+    {"code": "STREAK_100", "name_en": "Century Scholar", "name_hi": "शताब्दी विद्वान", "description_en": "Maintained a 100-day streak", "description_hi": "100-दिन की स्ट्रीक बनाई रखी", "icon": "👑", "condition_json": {"type": "streak", "min": 100}},
+    {"code": "LEVEL_5", "name_en": "Rising Star", "name_hi": "उभरता सितारा", "description_en": "Reached Level 5", "description_hi": "लेवल 5 तक पहुँचे", "icon": "⭐", "condition_json": {"type": "level", "min": 5}},
+    {"code": "LEVEL_10", "name_en": "Scholar", "name_hi": "विद्वान", "description_en": "Reached Level 10", "description_hi": "लेवल 10 तक पहुँचे", "icon": "🎓", "condition_json": {"type": "level", "min": 10}},
+    {"code": "LEVEL_25", "name_en": "Sage", "name_hi": "पंडित", "description_en": "Reached Level 25", "description_hi": "लेवल 25 तक पहुँचे", "icon": "🧙", "condition_json": {"type": "level", "min": 25}},
+    {"code": "LEVEL_50", "name_en": "Guru", "name_hi": "गुरु", "description_en": "Reached Level 50", "description_hi": "लेवल 50 तक पहुँचे", "icon": "🧘", "condition_json": {"type": "level", "min": 50}},
+    {"code": "MCQ_100", "name_en": "Century Solver", "name_hi": "शताब्दी हल कर्ता", "description_en": "Solved 100 MCQs", "description_hi": "100 MCQs हल किए", "icon": "💯", "condition_json": {"type": "mcqs_attempted", "min": 100}},
+    {"code": "MCQ_500", "name_en": "Prolific Solver", "name_hi": "विपुल हल कर्ता", "description_en": "Solved 500 MCQs", "description_hi": "500 MCQs हल किए", "icon": "🔢", "condition_json": {"type": "mcqs_attempted", "min": 500}},
+    {"code": "MCQ_1000", "name_en": "MCQ Master", "name_hi": "MCQ मास्टर", "description_en": "Solved 1000 MCQs", "description_hi": "1000 MCQs हल किए", "icon": "🧠", "condition_json": {"type": "mcqs_attempted", "min": 1000}},
+    {"code": "MCQ_5000", "name_en": "Question Conqueror", "name_hi": "प्रश्न विजेता", "description_en": "Solved 5000 MCQs", "description_hi": "5000 MCQs हल किए", "icon": "⚔️", "condition_json": {"type": "mcqs_attempted", "min": 5000}},
+    {"code": "ACCURACY_90", "name_en": "Sharp Shooter", "name_hi": "तेज निशानेबाज़", "description_en": "Scored 90%+ in any quiz", "description_hi": "किसी क्विज़ में 90%+ अंक प्राप्त किए", "icon": "🎯", "condition_json": {"type": "quiz_accuracy", "min": 90}},
+    {"code": "ACCURACY_100", "name_en": "Flawless", "name_hi": "निर्दोष", "description_en": "Scored 100% in any quiz", "description_hi": "किसी क्विज़ में 100% अंक प्राप्त किए", "icon": "✨", "condition_json": {"type": "quiz_accuracy", "min": 100}},
+    {"code": "MOCK_200", "name_en": "Mock Maestro", "name_hi": "मॉक मास्टरो", "description_en": "Scored 200+ in a full mock", "description_hi": "पूर्ण मॉक में 200+ अंक प्राप्त किए", "icon": "🏅", "condition_json": {"type": "mock_score", "min": 200}},
+    {"code": "MOCK_250", "name_en": "Prelims Ready", "name_hi": "प्रारंभिक के लिए तैयार", "description_en": "Scored 250+ in a full mock", "description_hi": "पूर्ण मॉक में 250+ अंक प्राप्त किए", "icon": "🏆", "condition_json": {"type": "mock_score", "min": 250}},
+    {"code": "MOCK_10", "name_en": "Mock Veteran", "name_hi": "मॉक अनुभवी", "description_en": "Completed 10 full mocks", "description_hi": "10 पूर्ण मॉक पूरे किए", "icon": "🗡️", "condition_json": {"type": "mocks_completed", "min": 10}},
+    {"code": "MOCK_40", "name_en": "Mock Marathoner", "name_hi": "मॉक मैराथनर", "description_en": "Completed 40 full mocks", "description_hi": "40 पूर्ण मॉक पूरे किए", "icon": "🏃", "condition_json": {"type": "mocks_completed", "min": 40}},
+    {"code": "POLITY_MASTER", "name_en": "Polity Padhai", "name_hi": "पॉलिटी पाधाई", "description_en": "Studied all Polity topics", "description_hi": "सभी पॉलिटी टॉपिक पढ़े", "icon": "⚖️", "condition_json": {"type": "subject_complete", "subject_code": "INDIA_POLITY_ECONOMY"}},
+    {"code": "MP_MASTER", "name_en": "MP Map Master", "name_hi": "MP मानचित्र मास्टर", "description_en": "Studied all MP Geography topics", "description_hi": "सभी MP भूगोल टॉपिक पढ़े", "icon": "🗺️", "condition_json": {"type": "subject_complete", "subject_code": "MP_GEOGRAPHY"}},
+    {"code": "HISTORY_MASTER", "name_en": "History Hunter", "name_hi": "इतिहास शिकारी", "description_en": "Studied all History topics (India + MP)", "description_hi": "सभी इतिहास टॉपिक पढ़े (भारत + MP)", "icon": "📜", "condition_json": {"type": "subjects_complete", "subject_codes": ["INDIA_HISTORY", "MP_HISTORY_CULTURE"]}},
+    {"code": "SCIENCE_MASTER", "name_en": "Science Sage", "name_hi": "विज्ञान पंडित", "description_en": "Studied all Science topics", "description_hi": "सभी विज्ञान टॉपिक पढ़े", "icon": "🔬", "condition_json": {"type": "subject_complete", "subject_code": "SCIENCE_TECH"}},
+    {"code": "GEO_MASTER", "name_en": "Geography Genius", "name_hi": "भूगोल प्रतिभा", "description_en": "Studied all Geography topics", "description_hi": "सभी भूगोल टॉपिक पढ़े", "icon": "🌍", "condition_json": {"type": "subjects_complete", "subject_codes": ["MP_GEOGRAPHY", "INDIA_WORLD_GEOGRAPHY"]}},
+    {"code": "TRIBES_CHAMP", "name_en": "Tribes Trivia Champ", "name_hi": "जनजाति ट्रिविया चैंप", "description_en": "Studied all MP tribes topics with 80%+ quiz accuracy", "description_hi": "सभी MP जनजाति टॉपिक 80%+ क्विज़ सटीकता के साथ पढ़े", "icon": "🪶", "condition_json": {"type": "topic_with_accuracy", "topic_code": "MPH_1_4", "min_accuracy": 80}},
+    {"code": "AI_POWER_USER", "name_en": "AI Apprentice", "name_hi": "AI शिक्षु", "description_en": "Asked the AI tutor 100 questions", "description_hi": "AI ट्यूटर से 100 प्रश्न पूछे", "icon": "🤖", "condition_json": {"type": "ai_messages", "min": 100}},
+    {"code": "AI_SCHOLAR", "name_en": "AI Scholar", "name_hi": "AI विद्वान", "description_en": "Asked the AI tutor 500 questions", "description_hi": "AI ट्यूटर से 500 प्रश्न पूछे", "icon": "🧠", "condition_json": {"type": "ai_messages", "min": 500}},
+    {"code": "NOTES_50", "name_en": "Note Ninja", "name_hi": "नोट निन्जा", "description_en": "Created 50 notes", "description_hi": "50 नोट बनाए", "icon": "📓", "condition_json": {"type": "notes_count", "min": 50}},
+    {"code": "NOTES_100", "name_en": "Knowledge Keeper", "name_hi": "ज्ञान रक्षक", "description_en": "Created 100 notes", "description_hi": "100 नोट बनाए", "icon": "📚", "condition_json": {"type": "notes_count", "min": 100}},
+    {"code": "NOTES_300", "name_en": "Library Builder", "name_hi": "पुस्तकालय निर्माता", "description_en": "Created 300 notes", "description_hi": "300 नोट बनाए", "icon": "🏛️", "condition_json": {"type": "notes_count", "min": 300}},
+    {"code": "PHOTOS_50", "name_en": "Photo Phile", "name_hi": "फोटो फाइल", "description_en": "Uploaded 50 study photos", "description_hi": "50 अध्ययन तस्वीरें अपलोड कीं", "icon": "📸", "condition_json": {"type": "photos_uploaded", "min": 50}},
+    {"code": "DAILY_QUEST_30", "name_en": "Quest Crusher", "name_hi": "क्वेस्ट क्रशर", "description_en": "Completed 30 daily quests", "description_hi": "30 दैनिक क्वेस्ट पूरे किए", "icon": "✅", "condition_json": {"type": "daily_quests_completed", "min": 30}},
+    {"code": "WEEKLY_QUEST_8", "name_en": "Weekly Winner", "name_hi": "साप्ताहिक विजेता", "description_en": "Completed 8 weekly quests", "description_hi": "8 साप्ताहिक क्वेस्ट पूरे किए", "icon": "🎁", "condition_json": {"type": "weekly_quests_completed", "min": 8}},
+    {"code": "LEADERBOARD_TOP3", "name_en": "Podium Finish", "name_hi": "पोडियम फिनिश", "description_en": "Reached top 3 on weekly leaderboard", "description_hi": "साप्ताहिक लीडरबोर्ड में शीर्ष 3 में पहुँचे", "icon": "🥉", "condition_json": {"type": "leaderboard_rank", "max": 3}},
+    {"code": "LEADERBOARD_1", "name_en": "Top of the Class", "name_hi": "कक्षा के शीर्ष", "description_en": "Reached #1 on weekly leaderboard", "description_hi": "साप्ताहिक लीडरबोर्ड में #1 पर पहुँचे", "icon": "🥇", "condition_json": {"type": "leaderboard_rank", "max": 1}},
+    {"code": "SRS_100", "name_en": "Comeback King", "name_hi": "वापसी राजा", "description_en": "Reviewed 100 SRS cards", "description_hi": "100 SRS कार्ड समीक्षित किए", "icon": "🔁", "condition_json": {"type": "srs_reviewed", "min": 100}},
+    {"code": "EARLY_BIRD", "name_en": "Early Bird", "name_hi": "जल्दी उठने वाला", "description_en": "Studied before 7 AM for 7 days", "description_hi": "7 दिन तक सुबह 7 बजे से पहले पढ़ाई की", "icon": "🐦", "condition_json": {"type": "study_before_hour", "hour": 7, "days": 7}},
+    {"code": "NIGHT_OWL", "name_en": "Night Owl", "name_hi": "रात्रि उल्लू", "description_en": "Studied after 10 PM for 7 days", "description_hi": "7 दिन तक रात 10 बजे के बाद पढ़ाई की", "icon": "🦉", "condition_json": {"type": "study_after_hour", "hour": 22, "days": 7}},
+    {"code": "EXAM_READY", "name_en": "Prelims Ready", "name_hi": "प्रारंभिक तैयार", "description_en": "Completed 30 full mocks with avg 200+", "description_hi": "30 पूर्ण मॉक औसत 200+ के साथ पूरे किए", "icon": "🎓", "condition_json": {"type": "mocks_with_avg_score", "min_mocks": 30, "min_avg": 200}}
+  ],
+
+  "quests": [
+    {"code": "Q_DAILY_20_MCQS", "type": "daily", "description_en": "Solve 20 MCQs", "description_hi": "20 MCQs हल करें", "target": 20, "metric": "mcqs_attempted_today", "reward_xp": 20, "reward_coins": 10},
+    {"code": "Q_DAILY_1_TOPIC", "type": "daily", "description_en": "Read 1 new topic", "description_hi": "1 नया टॉपिक पढ़ें", "target": 1, "metric": "topics_studied_today", "reward_xp": 15, "reward_coins": 5},
+    {"code": "Q_DAILY_1_QUIZ", "type": "daily", "description_en": "Take 1 quiz", "description_hi": "1 क्विज़ दें", "target": 1, "metric": "quizzes_completed_today", "reward_xp": 30, "reward_coins": 10},
+    {"code": "Q_DAILY_1_NOTE", "type": "daily", "description_en": "Create 1 note", "description_hi": "1 नोट बनाएँ", "target": 1, "metric": "notes_created_today", "reward_xp": 15, "reward_coins": 5},
+    {"code": "Q_DAILY_1_PHOTO", "type": "daily", "description_en": "Upload 1 study photo", "description_hi": "1 अध्ययन तस्वीर अपलोड करें", "target": 1, "metric": "photos_uploaded_today", "reward_xp": 10, "reward_coins": 5},
+    {"code": "Q_DAILY_60_MIN", "type": "daily", "description_en": "Study for 60 minutes", "description_hi": "60 मिनट पढ़ाई करें", "target": 60, "metric": "study_minutes_today", "reward_xp": 25, "reward_coins": 10},
+    {"code": "Q_DAILY_5_WEAK", "type": "daily", "description_en": "Solve 5 MCQs from your weakest subject", "description_hi": "अपने सबसे कमज़ोर विषय से 5 MCQs हल करें", "target": 5, "metric": "mcqs_from_weakest_subject", "reward_xp": 20, "reward_coins": 10},
+    {"code": "Q_DAILY_3_AI", "type": "daily", "description_en": "Ask AI tutor 3 questions", "description_hi": "AI ट्यूटर से 3 प्रश्न पूछें", "target": 3, "metric": "ai_messages_today", "reward_xp": 15, "reward_coins": 5},
+    {"code": "Q_DAILY_QUIZ_70", "type": "daily", "description_en": "Score 70%+ in any quiz", "description_hi": "किसी क्विज़ में 70%+ अंक प्राप्त करें", "target": 70, "metric": "quiz_accuracy_today", "reward_xp": 25, "reward_coins": 10},
+    {"code": "Q_DAILY_SRS_10", "type": "daily", "description_en": "Review 10 SRS cards", "description_hi": "10 SRS कार्ड समीक्षित करें", "target": 10, "metric": "srs_reviewed_today", "reward_xp": 20, "reward_coins": 10},
+    {"code": "Q_DAILY_MP_AFFAIRS", "type": "daily", "description_en": "Read 1 MP current affairs item", "description_hi": "1 MP समसामयिकी विषय पढ़ें", "target": 1, "metric": "mp_ca_read_today", "reward_xp": 15, "reward_coins": 5},
+    {"code": "Q_DAILY_REVISE", "type": "daily", "description_en": "Revise 1 previous topic", "description_hi": "1 पिछला टॉपिक पुनरावलोकन करें", "target": 1, "metric": "topics_revised_today", "reward_xp": 10, "reward_coins": 5},
+
+    {"code": "Q_WEEKLY_2_MOCKS", "type": "weekly", "description_en": "Complete 2 full mocks this week", "description_hi": "इस सप्ताह 2 पूर्ण मॉक पूरे करें", "target": 2, "metric": "mocks_completed_week", "reward_xp": 100, "reward_coins": 50},
+    {"code": "Q_WEEKLY_5_QUIZZES", "type": "weekly", "description_en": "Complete 5 quizzes this week", "description_hi": "इस सप्ताह 5 क्विज़ पूरे करें", "target": 5, "metric": "quizzes_completed_week", "reward_xp": 75, "reward_coins": 30},
+    {"code": "Q_WEEKLY_100_MCQS", "type": "weekly", "description_en": "Solve 100 MCQs this week", "description_hi": "इस सप्ताह 100 MCQs हल करें", "target": 100, "metric": "mcqs_attempted_week", "reward_xp": 75, "reward_coins": 30},
+    {"code": "Q_WEEKLY_5_NOTES", "type": "weekly", "description_en": "Create 5 notes this week", "description_hi": "इस सप्ताह 5 नोट बनाएँ", "target": 5, "metric": "notes_created_week", "reward_xp": 60, "reward_coins": 25},
+    {"code": "Q_WEEKLY_7_DAY_STREAK", "type": "weekly", "description_en": "Maintain streak for all 7 days", "description_hi": "सभी 7 दिन स्ट्रीक बनाए रखें", "target": 7, "metric": "streak_days_this_week", "reward_xp": 80, "reward_coins": 40},
+    {"code": "Q_WEEKLY_MP_FOCUS", "type": "weekly", "description_en": "Study 3 MP topics this week", "description_hi": "इस सप्ताह 3 MP टॉपिक पढ़ें", "target": 3, "metric": "mp_topics_studied_week", "reward_xp": 75, "reward_coins": 30}
+  ],
+
+  "quiz_templates": [
+    {"code": "QUIZ_DAILY_10", "type": "daily", "mcq_count": 10, "duration_sec": 480, "description_en": "Daily 10-question mixed quiz", "description_hi": "दैनिक 10-प्रश्न मिश्रित क्विज़"},
+    {"code": "QUIZ_WEEKLY_30", "type": "weekly", "mcq_count": 30, "duration_sec": 1500, "description_en": "Weekly 30-question quiz (Sunday)", "description_hi": "साप्ताहिक 30-प्रश्न क्विज़ (रविवार)"},
+    {"code": "QUIZ_TOPIC_10", "type": "topic", "mcq_count": 10, "duration_sec": 600, "description_en": "Topic-completion 10-question quiz", "description_hi": "टॉपिक-पूर्णता 10-प्रश्न क्विज़"},
+    {"code": "QUIZ_BOSS_50", "type": "boss", "mcq_count": 50, "duration_sec": 3000, "description_en": "End-of-unit boss battle (50 Q)", "description_hi": "इकाई-समाप्त बॉस बैटल (50 प्रश्न)"}
+  ],
+
+  "mock_templates": [
+    {"code": "MOCK_FULL_GS", "paper_type": "I", "mcq_count": 100, "duration_sec": 7200, "scoring": "3R-1W", "description_en": "Full mock — Paper I General Studies", "description_hi": "पूर्ण मॉक — पेपर I सामान्य अध्ययन"},
+    {"code": "MOCK_FULL_APT", "paper_type": "II", "mcq_count": 100, "duration_sec": 7200, "scoring": "3R-1W", "description_en": "Full mock — Paper II Aptitude", "description_hi": "पूर्ण मॉक — पेपर II अभिक्षमता"},
+    {"code": "MOCK_SECTIONAL_50", "paper_type": "sectional", "mcq_count": 50, "duration_sec": 3600, "scoring": "3R-1W", "description_en": "Sectional mock — 50 questions, 60 minutes", "description_hi": "खंडीय मॉक — 50 प्रश्न, 60 मिनट"}
+  ],
+
+  "i18n_sample": {
+    "dashboard": {
+      "todayPlan_en": "Today's Plan",
+      "todayPlan_hi": "आज की योजना",
+      "streak_en": "Streak",
+      "streak_hi": "स्ट्रीक",
+      "xp_en": "XP",
+      "xp_hi": "एक्सपी",
+      "coins_en": "Coins",
+      "coins_hi": "सिक्के",
+      "leaderboard_en": "Leaderboard",
+      "leaderboard_hi": "लीडरबोर्ड",
+      "startStudy_en": "Start",
+      "startStudy_hi": "शुरू करें",
+      "weakestTopics_en": "Weakest Topics",
+      "weakestTopics_hi": "सबसे कमज़ोर टॉपिक",
+      "continueWhereLeftOff_en": "Continue where you left off",
+      "continueWhereLeftOff_hi": "जहाँ छोड़ा था वहीं से जारी रखें"
+    },
+    "nav": {
+      "home_en": "Home",
+      "home_hi": "होम",
+      "notes_en": "Notes",
+      "notes_hi": "नोट्स",
+      "practice_en": "Practice",
+      "practice_hi": "अभ्यास",
+      "tutor_en": "Tutor",
+      "tutor_hi": "ट्यूटर",
+      "profile_en": "Profile",
+      "profile_hi": "प्रोफ़ाइल"
+    }
+  },
+
+  "stats_summary": {
+    "subjects_count": 12,
+    "topics_count": 65,
+    "mcqs_count": 35,
+    "badges_count": 40,
+    "daily_quests_count": 12,
+    "weekly_quests_count": 6,
+    "quiz_templates_count": 4,
+    "mock_templates_count": 3,
+    "note": "This is sample seed. Expand MCQs to 500+ by importing PYQ JSONs and AI-generating per-topic questions through the app's AI actions."
+  }
+}

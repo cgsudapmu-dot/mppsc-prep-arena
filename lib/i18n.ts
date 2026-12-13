@@ -1,0 +1,212 @@
+import type { Lang } from '@/types';
+
+export const dictionary = {
+  // App & Common
+  appName: { en: 'MPPSC Prep Arena', hi: 'MPPSC प्रेप एरीना' },
+  tagline: {
+    en: 'Gamified AI Study Companion for MPPSC Prelims 2027',
+    hi: 'MPPSC प्रारंभिक परीक्षा 2027 के लिए गेमिफाइड AI अध्ययन साथी',
+  },
+  getStarted: { en: 'Get Started', hi: 'शुरू करें' },
+  loading: { en: 'Loading...', hi: 'लोड हो रहा है...' },
+  save: { en: 'Save', hi: 'सहेजें' },
+  cancel: { en: 'Cancel', hi: 'रद्द करें' },
+  delete: { en: 'Delete', hi: 'हटाएँ' },
+  confirm: { en: 'Confirm', hi: 'पुष्टि करें' },
+  back: { en: 'Back', hi: 'वापस' },
+  search: { en: 'Search...', hi: 'खोजें...' },
+  filter: { en: 'Filter', hi: 'फ़िल्टर' },
+  all: { en: 'All', hi: 'सभी' },
+  start: { en: 'Start', hi: 'शुरू करें' },
+  continue: { en: 'Continue', hi: 'जारी रखें' },
+  submit: { en: 'Submit', hi: 'सबमिट करें' },
+  next: { en: 'Next', hi: 'अगला' },
+  previous: { en: 'Previous', hi: 'पिछला' },
+  close: { en: 'Close', hi: 'बंद करें' },
+  retry: { en: 'Retry', hi: 'पुनः प्रयास करें' },
+  viewAll: { en: 'View All', hi: 'सभी देखें' },
+  noData: { en: 'Nothing here yet', hi: 'यहाँ अभी कुछ नहीं है' },
+  panditjiGreeting: {
+    en: 'Panditji says: Stay consistent, crack Prelims 2027!',
+    hi: 'पंडितजी कहते हैं: निरंतर रहें, प्रीलिम्स 2027 पास करें!',
+  },
+  offlineBanner: {
+    en: "You're offline — cached content available",
+    hi: 'आप ऑफ़लाइन हैं — कैश्ड सामग्री उपलब्ध है',
+  },
+
+  // Navigation
+  navHome: { en: 'Home', hi: 'होम' },
+  navNotes: { en: 'Notes', hi: 'नोट्स' },
+  navPractice: { en: 'Practice', hi: 'अभ्यास' },
+  navTutor: { en: 'Tutor', hi: 'ट्यूटर' },
+  navProfile: { en: 'Profile', hi: 'प्रोफ़ाइल' },
+  navQuizzes: { en: 'Quizzes', hi: 'क्विज़' },
+  navMocks: { en: 'Mocks', hi: 'मॉक टेस्ट' },
+  navSyllabus: { en: 'Syllabus', hi: 'पाठ्यक्रम' },
+  navProgress: { en: 'Progress', hi: 'प्रगति' },
+  navLeaderboard: { en: 'Leaderboard', hi: 'लीडरबोर्ड' },
+  navQuests: { en: 'Quests', hi: 'क्वेस्ट' },
+  navBadges: { en: 'Badges', hi: 'बैज' },
+  navSettings: { en: 'Settings', hi: 'सेटिंग्स' },
+
+  // Auth
+  loginTitle: { en: 'Welcome Back, Aspirant', hi: 'वापसी पर स्वागत है, अभ्यर्थी' },
+  signupTitle: { en: 'Create Your Arena Account', hi: 'अपना एरीना खाता बनाएँ' },
+  email: { en: 'Email', hi: 'ईमेल' },
+  password: { en: 'Password', hi: 'पासवर्ड' },
+  name: { en: 'Full Name', hi: 'पूरा नाम' },
+  signIn: { en: 'Sign In', hi: 'साइन इन करें' },
+  signUp: { en: 'Sign Up', hi: 'साइन अप करें' },
+  signOut: { en: 'Sign Out', hi: 'साइन आउट' },
+  continueWithGoogle: { en: 'Continue with Google', hi: 'Google के साथ जारी रखें' },
+  noAccount: { en: "Don't have an account?", hi: 'खाता नहीं है?' },
+  hasAccount: { en: 'Already have an account?', hi: 'पहले से खाता है?' },
+  invalidEmail: { en: 'Enter a valid email address', hi: 'मान्य ईमेल पता दर्ज करें' },
+  passwordMin: { en: 'Password must be at least 6 characters', hi: 'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए' },
+  nameMin: { en: 'Name must be at least 2 characters', hi: 'नाम कम से कम 2 अक्षरों का होना चाहिए' },
+
+  // Status & Gamification
+  levelShort: { en: 'Lvl', hi: 'लेवल' },
+  xp: { en: 'XP', hi: 'एक्सपी' },
+  coins: { en: 'Coins', hi: 'सिक्के' },
+  streak: { en: 'Streak', hi: 'स्ट्रीक' },
+  days: { en: 'days', hi: 'दिन' },
+  freezesAvailable: { en: 'freezes available', hi: 'फ़्रीज़ उपलब्ध' },
+  xpToNextLevel: { en: 'to Lvl', hi: 'लेवल तक' },
+  levelUp: { en: 'LEVEL UP!', hi: 'लेवल अप!' },
+  newLevelReached: { en: 'You reached Level', hi: 'आपने लेवल प्राप्त किया' },
+
+  // Dashboard
+  daysToExam: { en: 'Days to Prelims 2027', hi: 'प्रीलिम्स 2027 में शेष दिन' },
+  todayPlan: { en: "Today's Plan", hi: 'आज की योजना' },
+  dailyQuests: { en: 'Daily Quests', hi: 'दैनिक क्वेस्ट' },
+  weakestTopics: { en: 'Weakest Topics', hi: 'सबसे कमज़ोर टॉपिक' },
+  continueWhereLeftOff: { en: 'Continue Where You Left Off', hi: 'जहाँ छोड़ा था वहीं से जारी रखें' },
+  leaderboardSnapshot: { en: 'Leaderboard Snapshot', hi: 'लीडरबोर्ड झलक' },
+  yourRank: { en: 'Your Rank', hi: 'आपकी रैंक' },
+  srsDue: { en: 'SRS Cards Due', hi: 'समीक्षा के लिए SRS कार्ड' },
+  reviewNow: { en: 'Review Now', hi: 'अभी समीक्षा करें' },
+
+  // Notes
+  notesTitle: { en: 'Study Notes', hi: 'अध्ययन नोट्स' },
+  newNote: { en: 'New Note', hi: 'नया नोट' },
+  noteTitlePlaceholder: { en: 'Note title...', hi: 'नोट का शीर्षक...' },
+  pinnedNotes: { en: 'Pinned', hi: 'पिन किए गए' },
+  allNotes: { en: 'All Notes', hi: 'सभी नोट्स' },
+  addPhoto: { en: 'Add Photo', hi: 'तस्वीर जोड़ें' },
+  takePhoto: { en: 'Take Photo', hi: 'फ़ोटो खींचें' },
+  uploadGallery: { en: 'Upload from Gallery', hi: 'गैलरी से अपलोड करें' },
+  aiActions: { en: 'AI Actions', hi: 'AI क्रियाएँ' },
+  summarize: { en: 'Summarize', hi: 'सारांश बनाएँ' },
+  generateMcqs: { en: 'Generate 5 MCQs', hi: '5 MCQs बनाएँ' },
+  explainSimpler: { en: 'Explain Simpler', hi: 'सरल भाषा में समझाएँ' },
+  translateEnHi: { en: 'Translate EN↔HI', hi: 'अनुवाद करें EN↔HI' },
+  exportMarkdown: { en: 'Export Markdown', hi: 'मार्कडाउन निर्यात करें' },
+  importMarkdown: { en: 'Import Markdown', hi: 'मार्कडाउन आयात करें' },
+  noNotesEmpty: {
+    en: 'No notes yet. Create your first note to earn 15 XP!',
+    hi: 'अभी कोई नोट नहीं है। 15 XP कमाने के लिए अपना पहला नोट बनाएँ!',
+  },
+
+  // MCQs
+  mcqPractice: { en: 'MCQ Practice', hi: 'MCQ अभ्यास' },
+  selectSubject: { en: 'Select Subject', hi: 'विषय चुनें' },
+  selectTopic: { en: 'Select Topic', hi: 'टॉपिक चुनें' },
+  difficulty: { en: 'Difficulty', hi: 'कठिनाई स्तर' },
+  easy: { en: 'Easy', hi: 'आसान' },
+  medium: { en: 'Medium', hi: 'मध्यम' },
+  hard: { en: 'Hard', hi: 'कठिन' },
+  mode: { en: 'Mode', hi: 'मोड' },
+  practiceMode: { en: 'Practice (Immediate Feedback)', hi: 'अभ्यास (तत्काल उत्तर)' },
+  quizMode: { en: 'Quiz (End Feedback)', hi: 'क्विज़ (अंत में परिणाम)' },
+  questionCount: { en: 'Question Count', hi: 'प्रश्नों की संख्या' },
+  startSession: { en: 'Start Session', hi: 'सत्र शुरू करें' },
+  explanation: { en: 'Explanation', hi: 'व्याख्या' },
+  correct: { en: 'Correct', hi: 'सही' },
+  wrong: { en: 'Wrong', hi: 'गलत' },
+  unattempted: { en: 'Unattempted', hi: 'अनुत्तरित' },
+  accuracy: { en: 'Accuracy', hi: 'सटीकता' },
+  sessionComplete: { en: 'Session Complete!', hi: 'सत्र पूरा हुआ!' },
+
+  // Quizzes
+  quizzesTitle: { en: 'Quizzes & Boss Battles', hi: 'क्विज़ एवं बॉस बैटल' },
+  dailyQuiz: { en: 'Daily Quiz', hi: 'दैनिक क्विज़' },
+  weeklyQuiz: { en: 'Weekly Sunday Quiz', hi: 'साप्ताहिक रविवार क्विज़' },
+  topicQuizzes: { en: 'Topic Quizzes', hi: 'टॉपिक क्विज़' },
+  bossBattles: { en: 'Unit Boss Battles', hi: 'इकाई बॉस बैटल' },
+
+  // Mocks
+  mocksTitle: { en: 'Full Mock Tests', hi: 'पूर्ण मॉक टेस्ट' },
+  paperI: { en: 'Paper I — General Studies', hi: 'पेपर I — सामान्य अध्ययन' },
+  paperII: { en: 'Paper II — Aptitude', hi: 'पेपर II — अभिक्षमता' },
+  sectionalMock: { en: 'Sectional Mock', hi: 'खंडीय मॉक' },
+  pastMocks: { en: 'Past Mock History', hi: 'पिछले मॉक का इतिहास' },
+  negativeMarking: { en: '3R − 1W Scoring', hi: '3 सही − 1 गलत अंकन' },
+  markForReview: { en: 'Mark for Review', hi: 'समीक्षा के लिए चिह्नित करें' },
+  questionPalette: { en: 'Question Palette', hi: 'प्रश्न पैलेट' },
+  mockResult: { en: 'Mock Result & Analysis', hi: 'मॉक परिणाम एवं विश्लेषण' },
+  totalScore: { en: 'Total Score', hi: 'कुल अंक' },
+  subjectBreakdown: { en: 'Subject-wise Breakdown', hi: 'विषयवार विश्लेषण' },
+  generatePracticeMcqs: { en: 'Generate Practice MCQs', hi: 'अभ्यास MCQs बनाएँ' },
+
+  // AI Tutor
+  tutorTitle: { en: 'Panditji AI Tutor', hi: 'पंडितजी AI ट्यूटर' },
+  newChat: { en: 'New Chat', hi: 'नई चैट' },
+  askPlaceholder: { en: 'Ask anything about MPPSC Prelims...', hi: 'MPPSC प्रारंभिक परीक्षा के बारे में कुछ भी पूछें...' },
+  modelFast: { en: 'Fast (Gemini Flash)', hi: 'फ़ास्ट (Gemini Flash)' },
+  modelSmart: { en: 'Smart (Claude Haiku)', hi: 'स्मार्ट (Claude Haiku)' },
+  modelSearch: { en: 'Search (Perplexity Sonar)', hi: 'सर्च (Perplexity Sonar)' },
+  modelVision: { en: 'Vision (Image Q&A)', hi: 'विज़न (चित्र प्रश्नोत्तर)' },
+  tokenBudget: { en: 'Monthly AI Token Budget', hi: 'मासिक AI टोकन बजट' },
+  saveAsNote: { en: 'Save as Note', hi: 'नोट के रूप में सहेजें' },
+  generateQuizFromThis: { en: 'Generate Quiz', hi: 'क्विज़ बनाएँ' },
+  citations: { en: 'Sources & Citations', hi: 'स्रोत एवं संदर्भ' },
+
+  // Syllabus
+  syllabusTitle: { en: 'MPPSC Prelims Syllabus', hi: 'MPPSC प्रारंभिक पाठ्यक्रम' },
+  markStudied: { en: 'Mark Studied', hi: 'पढ़ा हुआ चिह्नित करें' },
+  studied: { en: 'Studied', hi: 'पढ़ा गया' },
+  startQuiz: { en: 'Start Quiz', hi: 'क्विज़ शुरू करें' },
+  viewNotes: { en: 'View Notes', hi: 'नोट्स देखें' },
+  masteryScore: { en: 'Mastery', hi: 'दक्षता' },
+
+  // Progress & Errors
+  progressTitle: { en: 'Progress & Analytics', hi: 'प्रगति एवं विश्लेषण' },
+  studyHeatmap: { en: 'Study Activity Heatmap', hi: 'अध्ययन गतिविधि हीटमैप' },
+  subjectMasteryRadar: { en: 'Subject Mastery Radar', hi: 'विषय दक्षता रडार' },
+  xpTrend: { en: '30-Day XP Trend', hi: '30-दिन XP रुझान' },
+  mockScoreTrend: { en: 'Mock Score Trend', hi: 'मॉक अंक रुझान' },
+  errorNotebook: { en: 'Error Notebook & SRS', hi: 'त्रुटि नोटबुक एवं SRS' },
+  subjectAccuracy: { en: 'Subject Accuracy', hi: 'विषय सटीकता' },
+
+  // Leaderboard, Quests, Badges
+  weeklyTab: { en: 'Weekly', hi: 'साप्ताहिक' },
+  allTimeTab: { en: 'All-Time', hi: 'सर्वकालिक' },
+  optInLeaderboard: { en: 'Appear on Leaderboard', hi: 'लीडरबोर्ड में शामिल हों' },
+  weeklyQuests: { en: 'Weekly Quests', hi: 'साप्ताहिक क्वेस्ट' },
+  questHistory: { en: 'Quest History', hi: 'क्वेस्ट इतिहास' },
+  badgesTitle: { en: 'Achievement Badges', hi: 'उपलब्धि बैज' },
+  earnedOn: { en: 'Earned on', hi: 'अर्जित तिथि' },
+  locked: { en: 'Locked', hi: 'लॉक' },
+
+  // Settings
+  settingsTitle: { en: 'Settings & Profile', hi: 'सेटिंग्स एवं प्रोफ़ाइल' },
+  language: { en: 'Language', hi: 'भाषा' },
+  theme: { en: 'Theme', hi: 'थीम' },
+  darkTheme: { en: 'Dark', hi: 'डार्क' },
+  lightTheme: { en: 'Light', hi: 'लाइट' },
+  examDate: { en: 'Target Exam Date', hi: 'लक्ष्य परीक्षा तिथि' },
+  dailyHours: { en: 'Daily Study Hours', hi: 'दैनिक अध्ययन घंटे' },
+  notifications: { en: 'Push Notifications', hi: 'पुश सूचनाएँ' },
+  enablePush: { en: 'Enable Notifications', hi: 'सूचनाएँ सक्षम करें' },
+  installPwa: { en: 'Install App (PWA)', hi: 'ऐप इंस्टॉल करें (PWA)' },
+  dangerZone: { en: 'Account', hi: 'खाता' },
+  deleteAccount: { en: 'Delete Account', hi: 'खाता हटाएँ' },
+} as const;
+
+export type I18nKey = keyof typeof dictionary;
+
+export function t(key: I18nKey, lang: Lang = 'en'): string {
+  return dictionary[key]?.[lang] ?? dictionary[key]?.en ?? key;
+}

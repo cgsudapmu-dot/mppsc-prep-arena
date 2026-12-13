@@ -1,0 +1,53 @@
+import type { Metadata, Viewport } from 'next';
+import { Inter, Space_Grotesk, Noto_Sans_Devanagari, JetBrains_Mono } from 'next/font/google';
+import { AppProviders } from '@/components/providers/AppProviders';
+import './globals.css';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' });
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-devanagari',
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+});
+
+export const metadata: Metadata = {
+  title: 'MPPSC Prep Arena',
+  description: 'Gamified AI Study Companion for MPPSC State Service Prelims 2027',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'PrepArena',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#6D28D9',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${inter.variable} ${spaceGrotesk.variable} ${devanagari.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)] antialiased">
+        <AppProviders>{children}</AppProviders>
+      </body>
+    </html>
+  );
+}
