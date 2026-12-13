@@ -18,6 +18,8 @@
     "@blocknote/core": "^0.57.1",
     "@blocknote/mantine": "^0.57.1",
     "@blocknote/react": "^0.57.1",
+    "@mantine/core": "^8.3.1",
+    "@mantine/hooks": "^8.3.1",
     "@hookform/resolvers": "^7.0.15",
     "@serwist/next": "^9.6.0",
     "@supabase/ssr": "^0.12.7",
