@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { ArrowRight, BookOpen, Calendar, RotateCcw, Trophy } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -42,6 +43,10 @@ export default async function DashboardPage() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
+
+      if (!user) {
+        redirect('/welcome');
+      }
 
       if (user) {
         const [profRes, subRes, questRes, noteRes, lbRes, srsRes] = await Promise.all([
