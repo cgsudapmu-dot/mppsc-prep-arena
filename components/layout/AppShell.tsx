@@ -49,7 +49,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen flex bg-[var(--color-bg-base)]">
+    <div className="relative min-h-screen flex overflow-x-hidden">
+      {/* Animated background blob gradients */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-[var(--color-accent)]/15 blur-3xl animate-pulse" />
+        <div className="absolute -bottom-24 right-1/6 h-80 w-80 rounded-full bg-[var(--color-accent-secondary)]/15 blur-3xl animate-pulse" />
+      </div>
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-[240px] md:flex-col md:fixed md:inset-y-0 border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4">
         <div className="flex items-center gap-2.5 px-2 pb-6">
