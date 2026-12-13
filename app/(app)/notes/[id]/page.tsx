@@ -1,10 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
 import { Pin, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { NoteEditor } from '@/components/notes/NoteEditor';
+
+const NoteEditor = dynamic(
+  () => import('@/components/notes/NoteEditor').then((m) => m.NoteEditor),
+  { ssr: false }
+);
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Skeleton } from '@/components/shared/Skeleton';
 import { createClient } from '@/lib/supabase/client';

@@ -1,8 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { NoteEditor } from '@/components/notes/NoteEditor';
+
+const NoteEditor = dynamic(
+  () => import('@/components/notes/NoteEditor').then((m) => m.NoteEditor),
+  { ssr: false }
+);
 import { createClient } from '@/lib/supabase/client';
 import { useXp } from '@/hooks/useXp';
 import { useStreak } from '@/hooks/useStreak';
