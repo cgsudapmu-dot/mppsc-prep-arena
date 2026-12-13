@@ -87,6 +87,10 @@
 html,
 body {
   background-color: var(--color-bg-base);
+  background-image:
+    radial-gradient(at 15% 10%, color-mix(in srgb, var(--color-accent) 10%, transparent) 0px, transparent 50%),
+    radial-gradient(at 85% 90%, color-mix(in srgb, var(--color-accent-secondary) 10%, transparent) 0px, transparent 50%);
+  background-attachment: fixed;
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;

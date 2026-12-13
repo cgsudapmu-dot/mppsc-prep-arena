@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowLeft, Bell, Globe, LogIn, LogOut, Moon, Sun } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/BrandLogo';
 import { useUIStore } from '@/store/uiStore';
 import { useAuth } from '@/hooks/useAuth';
 import { t } from '@/lib/i18n';
@@ -29,9 +30,7 @@ export function TopBar({ title }: { title?: string }) {
             <ArrowLeft className="h-5 w-5" />
           </button>
         ) : (
-          <span className="text-xl" aria-hidden="true">
-            🦉
-          </span>
+          <BrandLogo size={28} />
         )}
         <h1 className="truncate font-display text-base font-bold">{displayTitle}</h1>
       </div>

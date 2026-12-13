@@ -25,6 +25,7 @@ import { useOfflineQueue } from '@/hooks/useOfflineQueue';
 import { useUIStore } from '@/store/uiStore';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { BrandLogo } from '@/components/shared/BrandLogo';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   useAuth();
@@ -52,7 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-[240px] md:flex-col md:fixed md:inset-y-0 border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4">
         <div className="flex items-center gap-2.5 px-2 pb-6">
-          <span className="text-2xl">🦉</span>
+          <BrandLogo size={32} />
           <div>
             <p className="font-display text-sm font-bold leading-tight">
               {t('appName', lang)}

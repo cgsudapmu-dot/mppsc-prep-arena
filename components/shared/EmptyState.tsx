@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -15,11 +16,15 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <Card className="border-dashed">
+    <Card className="border-dashed bg-gradient-to-b from-[var(--color-surface)] to-[var(--color-surface-2)]/40">
       <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="mb-3 text-4xl" aria-hidden="true">
-          🦉
-        </div>
+        <Image
+          src="/images/empty-owl.svg"
+          alt="Panditji Owl"
+          width={96}
+          height={84}
+          className="mb-3"
+        />
         <h4 className="font-display text-base font-semibold">{title}</h4>
         <p className="mt-1 max-w-xs text-sm text-[var(--color-text-secondary)]">
           {description}
