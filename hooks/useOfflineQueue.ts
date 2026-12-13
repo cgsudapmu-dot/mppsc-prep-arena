@@ -15,9 +15,7 @@ export interface OutboxItem {
 const OUTBOX_KEY = 'mppsc_offline_outbox';
 
 export function useOfflineQueue() {
-  const [isOnline, setIsOnline] = useState(
-    typeof navigator !== 'undefined' ? navigator.onLine : true
-  );
+  const [isOnline, setIsOnline] = useState(true);
   const [queueCount, setQueueCount] = useState(0);
 
   const refreshCount = useCallback(async () => {
