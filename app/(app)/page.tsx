@@ -37,6 +37,7 @@ export default async function DashboardPage() {
   let leaderboard: Array<{ user_id: string; xp: number; rank: number }> = [];
   let srsDueCount = 0;
 
+  let isAuthenticated = false;
   try {
     if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
       const supabase = await createClient();
@@ -44,11 +45,8 @@ export default async function DashboardPage() {
         data: { user },
       } = await supabase.auth.getUser();
 
-      if (!user) {
-        redirect('/welcome');
-      }
-
       if (user) {
+        isAuthenticated = true;
         const [profRes, subRes, questRes, noteRes, lbRes, srsRes] = await Promise.all([
           supabase.from('profiles').select('*').eq('id', user.id).single(),
           supabase.from('subjects').select('*').order('unit_no').limit(4),
@@ -90,6 +88,10 @@ export default async function DashboardPage() {
     }
   } catch {
     // Fallback to preview state when Supabase env vars are not yet configured
+  }
+
+  if (!isAuthenticated) {
+    redirect('/welcome');
   }
 
   const daysLeft = daysUntilExam(profile.exam_date);
