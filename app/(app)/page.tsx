@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import { ArrowRight, BookOpen, Calendar, RotateCcw, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -109,19 +110,39 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      {/* 1. Streak & XP Card */}
-      <Card className="border-[var(--color-accent)]/40 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-2)]">
-        <CardContent className="p-4 space-y-3">
-          <div className="flex items-center justify-between">
+    <div className="space-y-5">
+      {/* 1. Vibrant Hero Greeting + Streak & XP Card */}
+      <Card className="relative overflow-hidden border-[var(--color-accent)]/30 bg-gradient-to-br from-[var(--color-accent)]/15 via-[var(--color-surface)] to-[var(--color-accent-secondary)]/15 shadow-[var(--shadow-raised)]">
+        <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[var(--color-accent)]/20 blur-2xl" />
+        <CardContent className="relative p-4 sm:p-5 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1 rounded-full bg-[var(--color-accent)]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-accent)]">
+                <Sparkles className="h-3 w-3" />
+                <span>{daysLeft} days to Prelims 2027</span>
+              </div>
+              <h2 className="font-display text-lg font-extrabold tracking-tight">
+                Welcome back, <span className="font-luxury italic text-xl text-[var(--color-accent)]">{profile.name}</span>
+              </h2>
+            </div>
+            <Image
+              src="/images/empty-owl.svg"
+              alt="Panditji"
+              width={60}
+              height={52}
+              className="shrink-0 drop-shadow-sm"
+            />
+          </div>
+
+          <div className="flex items-center justify-between rounded-[var(--radius-input)] bg-[var(--color-surface)]/80 px-3 py-2.5 backdrop-blur-sm border border-[var(--color-border)]/60">
             <div className="flex items-center gap-3">
               <StreakFlame streak={profile.streak} size="lg" />
               <div>
-                <p className="text-xs font-semibold text-[var(--color-text-secondary)]">
+                <p className="text-xs font-semibold text-[var(--color-text-primary)]">
                   {profile.streak} day streak · ❄️ {profile.frozen_streaks} freezes
                 </p>
-                <p className="text-xs text-[var(--color-text-muted)] flex items-center gap-1">
-                  <Calendar className="h-3 w-3" /> {daysLeft} days to Prelims 2027
+                <p className="text-[11px] text-[var(--color-text-muted)] flex items-center gap-1">
+                  <Calendar className="h-3 w-3" /> Stay consistent every day
                 </p>
               </div>
             </div>
@@ -157,7 +178,7 @@ export default async function DashboardPage() {
               }))
             : fallbackPlan
           ).map((item) => (
-            <Card key={item.code} className="overflow-hidden">
+            <Card key={item.code} className="overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-raised)]">
               <div className="flex items-center justify-between gap-3 p-3.5 border-l-4" style={{ borderLeftColor: item.color }}>
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="text-2xl shrink-0">{item.icon}</span>
