@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col md:pl-[240px]">
+      <div className="flex-1 min-w-0 w-full flex flex-col md:pl-[240px]">
         <TopBar />
         <StatusBar />
 
@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="w-full max-w-md md:max-w-[720px] mx-auto px-4 py-3 pb-24">
+        <main className="w-full max-w-md md:max-w-[720px] mx-auto px-3 sm:px-4 py-3 pb-24 overflow-x-hidden">
           {children}
           <footer className="mt-10 border-t border-[var(--color-border)]/60 pt-4 text-center text-xs text-[var(--color-text-muted)]">
             Crafted with <span className="text-[var(--color-flame)]">♥</span> by{' '}

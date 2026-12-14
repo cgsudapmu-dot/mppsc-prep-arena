@@ -95,6 +95,8 @@
 
 html,
 body {
+  max-width: 100%;
+  overflow-x: hidden;
   background-color: var(--color-bg-base);
   background-image:
     radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--color-accent) 14%, transparent) 0px, transparent 52%),

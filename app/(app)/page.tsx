@@ -9,6 +9,7 @@ import { XPBar } from '@/components/gamification/XPBar';
 import { StreakFlame } from '@/components/gamification/StreakFlame';
 import { DailyQuestCard } from '@/components/gamification/DailyQuestCard';
 import { LeaderboardRow } from '@/components/gamification/LeaderboardRow';
+import { DashboardPathClient } from '@/components/gamification/DashboardPathClient';
 import { createClient } from '@/lib/supabase/server';
 import { daysUntilExam } from '@/lib/utils';
 import type { DailyQuest, Subject } from '@/types';
@@ -156,7 +157,10 @@ export default async function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* 2. Today's Plan */}
+      {/* 2. Duolingo-Style Daily Level Path */}
+      <DashboardPathClient initialStreak={profile.streak} />
+
+      {/* 3. Today's Plan */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">

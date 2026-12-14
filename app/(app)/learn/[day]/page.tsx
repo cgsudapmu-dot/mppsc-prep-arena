@@ -1,0 +1,810 @@
+'use client';
+
+import { useEffect, useState, useRef } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Crown,
+  Flame,
+  Loader2,
+  Mic,
+  MicOff,
+  NotebookPen,
+  Sparkles,
+  Swords,
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { PhotoUploader } from '@/components/photos/PhotoUploader';
+import { MCQCard } from '@/components/mcqs/MCQCard';
+import { Dialog, DialogTitle } from '@/components/ui/dialog';
+import { createClient } from '@/lib/supabase/client';
+import { useXp } from '@/hooks/useXp';
+import { useStreak } from '@/hooks/useStreak';
+import { useAuthStore } from '@/store/authStore';
+import { useUIStore } from '@/store/uiStore';
+import { toast } from 'sonner';
+import type { MCQ, Subject, Topic } from '@/types';
+
+type Step = 'list' | 'read' | 'notes' | 'mcq' | 'complete';
+
+interface TopicWithSubject extends Topic {
+  subject?: Subject;
+}
+
+export default function LearnDayPage() {
+  const { day: dayParam } = useParams<{ day: string }>();
+  const router = useRouter();
+  const day = Math.max(1, Number(dayParam) || 1);
+  const { user, profile } = useAuthStore();
+  const { lang } = useUIStore();
+  const { awardXp } = useXp();
+  const { streak, frozenStreaks, touchStreak } = useStreak();
+
+  const [step, setStep] = useState<Step>('list');
+  const [topics, setTopics] = useState<TopicWithSubject[]>([]);
+  const [studiedIds, setStudiedIds] = useState<Set<string>>(new Set());
+  const [loadingList, setLoadingList] = useState(true);
+
+  const [activeTopic, setActiveTopic] = useState<TopicWithSubject | null>(null);
+  const [studyContent, setStudyContent] = useState('');
+  const [images, setImages] = useState<Array<{ url: string; caption: string }>>([]);
+  const [loadingContent, setLoadingContent] = useState(false);
+
+  // Notes state
+  const [noteTitle, setNoteTitle] = useState('');
+  const [noteText, setNoteText] = useState('');
+  const [savingNote, setSavingNote] = useState(false);
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+
+  // MCQ state
+  const [mcqs, setMcqs] = useState<MCQ[]>([]);
+  const [loadingMcqs, setLoadingMcqs] = useState(false);
+  const [mcqIdx, setMcqIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [netScore, setNetScore] = useState(0);
+
+  // Completion modal
+  const [streakPopupOpen, setStreakPopupOpen] = useState(false);
+  const [earnedSummary, setEarnedSummary] = useState({
+    baseXp: 0,
+    masteryBonus: 0,
+    accuracy: 0,
+    newStreak: 0,
+    newFreezes: 0,
+  });
+
+  const currentStreakDay = Math.max(1, (profile?.streak ?? 0) + 1);
+  const isRevision = day < currentStreakDay;
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const supabase = createClient();
+        const [{ data: subs }, { data: allTopics }] = await Promise.all([
+          supabase.from('subjects').select('*').order('unit_no'),
+          supabase.from('topics').select('*').order('code'),
+        ]);
+
+        const subMap = new Map((subs ?? []).map((s) => [s.id, s as Subject]));
+        const list = (allTopics ?? []).map((t) => ({
+          ...(t as Topic),
+          subject: subMap.get(t.subject_id),
+        }));
+
+        if (list.length > 0) {
+          const perDay = 4;
+          const start = ((day - 1) * perDay) % list.length;
+          const slice: TopicWithSubject[] = [];
+          for (let i = 0; i < perDay; i++) {
+            slice.push(list[(start + i) % list.length]);
+          }
+          setTopics(slice);
+        }
+
+        if (user) {
+          const { data: prog } = await supabase
+            .from('topic_progress')
+            .select('topic_id')
+            .eq('user_id', user.id)
+            .eq('studied', true);
+          if (prog) setStudiedIds(new Set(prog.map((p) => p.topic_id)));
+        }
+      } finally {
+        setLoadingList(false);
+      }
+    };
+    load();
+  }, [day, user]);
+
+  const openTopic = async (topic: TopicWithSubject) => {
+    setActiveTopic(topic);
+    setNoteTitle(`${topic.name_en} — Notes`);
+    setNoteText('');
+    setAnswers({});
+    setMcqIdx(0);
+    setNetScore(0);
+    setStep('read');
+    setLoadingContent(true);
+
+    try {
+      const res = await fetch('/api/study/topic-content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topicName: lang === 'hi' ? topic.name_hi : topic.name_en,
+          subjectName: topic.subject?.name_en,
+          lang,
+        }),
+      });
+      const data = await res.json();
+      setStudyContent(data.content || topic.description_en || topic.name_en);
+      setImages(Array.isArray(data.images) ? data.images : []);
+    } catch {
+      setStudyContent(topic.description_en || `Study notes for ${topic.name_en}.`);
+      setImages([]);
+    } finally {
+      setLoadingContent(false);
+    }
+  };
+
+  const toggleVoiceNote = () => {
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        continuous: boolean;
+        interimResults: boolean;
+        onresult: (e: { results: ArrayLike<{ 0: { transcript: string } }> }) => void;
+        onerror: () => void;
+        onend: () => void;
+        start: () => void;
+        stop: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        continuous: boolean;
+        interimResults: boolean;
+        onresult: (e: { results: ArrayLike<{ 0: { transcript: string } }> }) => void;
+        onerror: () => void;
+        onend: () => void;
+        start: () => void;
+        stop: () => void;
+      };
+    };
+
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      toast.error('Voice input is not supported in this browser. Try Chrome or Edge.');
+      return;
+    }
+
+    const rec = new SpeechRec();
+    rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.continuous = true;
+    rec.interimResults = false;
+    rec.onresult = (event) => {
+      const last = event.results[event.results.length - 1];
+      const transcript = last?.[0]?.transcript ?? '';
+      if (transcript) {
+        setNoteText((prev) => (prev ? `${prev}\n${transcript}` : transcript));
+      }
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    rec.start();
+    recognitionRef.current = rec;
+    setListening(true);
+    toast.info('Listening... Speak your notes!');
+  };
+
+  const proceedToMcqs = async (saveCurrentNote: boolean) => {
+    if (!activeTopic) return;
+    if (saveCurrentNote && noteText.trim()) {
+      setSavingNote(true);
+      try {
+        const supabase = createClient();
+        if (user) {
+          await supabase.from('notes').insert({
+            user_id: user.id,
+            subject_id: activeTopic.subject_id,
+            topic_id: activeTopic.id,
+            title: noteTitle.trim() || activeTopic.name_en,
+            content_text: noteText.trim(),
+            content_json: [{ type: 'paragraph', content: noteText.trim() }],
+            tags: ['daily-quest', `day-${day}`],
+          });
+          await awardXp(isRevision ? 5 : 15, 'NOTE_CREATED');
+          toast.success('Note saved!');
+        }
+      } finally {
+        setSavingNote(false);
+      }
+    }
+
+    setStep('mcq');
+    setLoadingMcqs(true);
+    try {
+      const supabase = createClient();
+      const { data: topicMcqs } = await supabase
+        .from('mcqs')
+        .select('*')
+        .eq('topic_id', activeTopic.id)
+        .limit(5);
+
+      if (topicMcqs && topicMcqs.length > 0) {
+        setMcqs(topicMcqs as MCQ[]);
+      } else {
+        const { data: subjectMcqs } = await supabase
+          .from('mcqs')
+          .select('*')
+          .eq('subject_id', activeTopic.subject_id)
+          .limit(5);
+
+        if (subjectMcqs && subjectMcqs.length > 0) {
+          setMcqs(subjectMcqs as MCQ[]);
+        } else {
+          // Try AI generation if configured
+          const aiRes = await fetch('/api/ai/generate-mcqs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              text: `${activeTopic.name_en}\n${studyContent}`,
+              subjectId: activeTopic.subject_id,
+              topicId: activeTopic.id,
+              lang,
+            }),
+          });
+          if (aiRes.ok) {
+            const aiData = await aiRes.json();
+            if (Array.isArray(aiData.mcqs) && aiData.mcqs.length > 0) {
+              setMcqs(aiData.mcqs as MCQ[]);
+              return;
+            }
+          }
+          // Fallback MCQs
+          setMcqs([
+            {
+              id: `local-${activeTopic.id}-1`,
+              subject_id: activeTopic.subject_id,
+              topic_id: activeTopic.id,
+              difficulty: 'medium',
+              question_en: `Which statement best relates to "${activeTopic.name_en}" in MPPSC Prelims?`,
+              question_hi: `MPPSC प्रारंभिक परीक्षा में "${activeTopic.name_hi}" से संबंधित प्रमुख बिंदु कौन सा है?`,
+              options_en: [
+                'Core constitutional & historical linkage in MP',
+                'Unrelated external concept',
+                'Only applicable outside India',
+                'None of the above',
+              ],
+              options_hi: [
+                'मध्य प्रदेश से जुड़ा मुख्य संवैधानिक एवं ऐतिहासिक तथ्य',
+                'असंबंधित बाहरी विषय',
+                'केवल भारत के बाहर लागू',
+                'उपरोक्त में से कोई नहीं',
+              ],
+              correct_index: 0,
+              explanation_en: `Focus on Madhya Pradesh context and key Prelims facts for ${activeTopic.name_en}.`,
+              explanation_hi: `${activeTopic.name_hi} के लिए मध्य प्रदेश संदर्भ एवं मुख्य तथ्यों पर ध्यान दें।`,
+              source: 'practice',
+              ai_generated: false,
+              created_at: new Date().toISOString(),
+            },
+          ]);
+        }
+      }
+    } finally {
+      setLoadingMcqs(false);
+    }
+  };
+
+  const handleMcqSelect = async (optIdx: number) => {
+    if (answers[mcqIdx] !== undefined) return;
+    const current = mcqs[mcqIdx];
+    const isCorrect = optIdx === current.correct_index;
+
+    setAnswers((prev) => ({ ...prev, [mcqIdx]: optIdx }));
+    // +3 for correct, -1 (1/3rd negative marking) for wrong
+    setNetScore((prev) => prev + (isCorrect ? 3 : -1));
+
+    if (user && !current.id.startsWith('local-')) {
+      const supabase = createClient();
+      await supabase.from('mcq_attempts').insert({
+        user_id: user.id,
+        mcq_id: current.id,
+        selected_index: optIdx,
+        is_correct: isCorrect,
+        time_spent_sec: 15,
+        mode: 'practice',
+      });
+
+      if (!isCorrect) {
+        await supabase.from('srs_queue').upsert(
+          {
+            user_id: user.id,
+            mcq_id: current.id,
+            due_date: new Date().toISOString().split('T')[0],
+          },
+          { onConflict: 'user_id,mcq_id', ignoreDuplicates: true }
+        );
+      }
+    }
+  };
+
+  const finishTopicFlow = async () => {
+    if (!activeTopic) return;
+    const correctCount = mcqs.filter((m, idx) => answers[idx] === m.correct_index).length;
+    const accuracy = mcqs.length > 0 ? Math.round((correctCount / mcqs.length) * 100) : 100;
+
+    // Fewer XP for previous day revision; full + extra mastery bonus for current day / >= 80% accuracy
+    const baseXp = isRevision ? 10 : 25 + Math.max(0, netScore);
+    const masteryBonus = accuracy >= 80 ? (isRevision ? 5 : 15) : 0;
+    const totalAward = baseXp + masteryBonus;
+
+    if (user) {
+      const supabase = createClient();
+      await supabase.from('topic_progress').upsert(
+        {
+          user_id: user.id,
+          topic_id: activeTopic.id,
+          studied: true,
+          study_minutes: 30,
+          last_studied_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,topic_id' }
+      );
+      setStudiedIds((prev) => new Set(prev).add(activeTopic.id));
+
+      const savedDays = JSON.parse(
+        localStorage.getItem(`mppsc_completed_days_${user.id}`) || '[]'
+      ) as number[];
+      if (!savedDays.includes(day)) {
+        savedDays.push(day);
+        localStorage.setItem(`mppsc_completed_days_${user.id}`, JSON.stringify(savedDays));
+      }
+
+      if (accuracy >= 80) {
+        const masteredDays = JSON.parse(
+          localStorage.getItem(`mppsc_mastered_days_${user.id}`) || '[]'
+        ) as number[];
+        if (!masteredDays.includes(day)) {
+          masteredDays.push(day);
+          localStorage.setItem(
+            `mppsc_mastered_days_${user.id}`,
+            JSON.stringify(masteredDays)
+          );
+        }
+      }
+
+      await awardXp(totalAward, isRevision ? 'REVISION_COMPLETE' : 'DAILY_QUEST_COMPLETE');
+      const streakRes = await touchStreak();
+      setEarnedSummary({
+        baseXp,
+        masteryBonus,
+        accuracy,
+        newStreak: streakRes?.streak ?? streak + 1,
+        newFreezes: streakRes?.frozen_streaks ?? frozenStreaks,
+      });
+    } else {
+      setEarnedSummary({
+        baseXp,
+        masteryBonus,
+        accuracy,
+        newStreak: 1,
+        newFreezes: 0,
+      });
+    }
+
+    setStep('complete');
+    setStreakPopupOpen(true);
+  };
+
+  const stepProgress =
+    step === 'list' ? 10 : step === 'read' ? 35 : step === 'notes' ? 60 : step === 'mcq' ? 85 : 100;
+
+  return (
+    <div className="space-y-4 w-full min-w-0">
+      {/* Top Game Progress Header */}
+      <Card className="border-[var(--color-accent)]/30 bg-[var(--color-surface)]/90 backdrop-blur-sm">
+        <CardContent className="p-3.5 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Badge variant={isRevision ? 'secondary' : 'success'}>
+                Day {day} {isRevision ? '· Revision' : '· Active'}
+              </Badge>
+              {activeTopic && (
+                <span className="truncate text-xs font-semibold text-[var(--color-text-secondary)]">
+                  {lang === 'hi' ? activeTopic.name_hi : activeTopic.name_en}
+                </span>
+              )}
+            </div>
+            <span className="font-display text-xs font-bold text-[var(--color-accent)] shrink-0">
+              {stepProgress}%
+            </span>
+          </div>
+          <Progress value={stepProgress} className="h-2.5" />
+          <div className="flex justify-between text-[10px] font-medium text-[var(--color-text-muted)]">
+            <span className={step === 'list' ? 'text-[var(--color-accent)] font-bold' : ''}>1. Topics</span>
+            <span className={step === 'read' ? 'text-[var(--color-accent)] font-bold' : ''}>2. Read</span>
+            <span className={step === 'notes' ? 'text-[var(--color-accent)] font-bold' : ''}>3. Notes</span>
+            <span className={step === 'mcq' ? 'text-[var(--color-accent)] font-bold' : ''}>4. MCQs</span>
+            <span className={step === 'complete' ? 'text-[var(--color-success)] font-bold' : ''}>5. Mastery</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* STEP 0: Topics for this Day */}
+      {step === 'list' && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-base font-bold">
+              Day {day} Subjects &amp; Topics
+            </h2>
+            {isRevision && (
+              <Badge variant="warning">Revision Mode (Reduced XP)</Badge>
+            )}
+          </div>
+
+          {loadingList ? (
+            <Card>
+              <CardContent className="p-6 flex justify-center">
+                <Loader2 className="h-6 w-6 animate-spin text-[var(--color-accent)]" />
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-2.5">
+              {topics.map((topic) => {
+                const isDone = studiedIds.has(topic.id);
+                return (
+                  <Card
+                    key={topic.id}
+                    className="overflow-hidden transition hover:border-[var(--color-accent)]"
+                  >
+                    <div
+                      className="flex items-center justify-between gap-3 p-3.5 border-l-4"
+                      style={{ borderLeftColor: topic.subject?.color ?? '#8B5CF6' }}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="text-2xl shrink-0">
+                          {topic.subject?.icon ?? '📘'}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-[var(--color-text-muted)] truncate">
+                            {topic.subject
+                              ? lang === 'hi'
+                                ? topic.subject.name_hi
+                                : topic.subject.name_en
+                              : 'MPPSC Prelims'}
+                          </p>
+                          <p className="text-sm font-bold truncate">
+                            {lang === 'hi' ? topic.name_hi : topic.name_en}
+                          </p>
+                          <div className="mt-1 flex items-center gap-1.5">
+                            <Badge variant="secondary">{topic.est_hours}h</Badge>
+                            {isDone && (
+                              <Badge variant="success" className="gap-1">
+                                <CheckCircle2 className="h-3 w-3" /> Studied
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <Button size="sm" onClick={() => openTopic(topic)}>
+                        {isDone ? 'Revise' : 'Learn'}
+                      </Button>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* STEP 1: Read Topic + Internet Images */}
+      {step === 'read' && activeTopic && (
+        <div className="space-y-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-[var(--color-accent)] shrink-0" />
+                  <span className="truncate">
+                    {lang === 'hi' ? activeTopic.name_hi : activeTopic.name_en}
+                  </span>
+                </CardTitle>
+                <Button size="sm" variant="ghost" onClick={() => setStep('list')}>
+                  Back
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {loadingContent ? (
+                <div className="py-10 flex flex-col items-center gap-2 text-xs text-[var(--color-text-secondary)]">
+                  <Loader2 className="h-6 w-6 animate-spin text-[var(--color-accent)]" />
+                  <span>Fetching study guide &amp; visual images...</span>
+                </div>
+              ) : (
+                <>
+                  {images.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2">
+                      {images.map((img, i) => (
+                        <div
+                          key={i}
+                          className="overflow-hidden rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-2)]"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={img.url}
+                            alt={img.caption}
+                            className="h-28 w-full object-cover"
+                          />
+                          <p className="truncate px-2 py-1 text-[10px] text-[var(--color-text-secondary)]">
+                            {img.caption}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="prose prose-sm max-w-none text-[var(--color-text-primary)] leading-relaxed">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {studyContent}
+                    </ReactMarkdown>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="border-[var(--color-accent)]/30 bg-[var(--color-accent)]/10">
+            <CardContent className="p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="text-xs">
+                <p className="font-bold text-[var(--color-text-primary)]">
+                  Ready to lock this in?
+                </p>
+                <p className="text-[var(--color-text-secondary)]">
+                  Next: Add your own notes (Text, Photo, or Voice) — or upload later!
+                </p>
+              </div>
+              <Button className="w-full sm:w-auto" onClick={() => setStep('notes')}>
+                <span>Next: Add Notes</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* STEP 2: Add Notes (Text, Photo + OCR, Voice) */}
+      {step === 'notes' && activeTopic && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <NotebookPen className="h-4 w-4 text-[var(--color-accent)]" />
+              <span>Add Notes ({activeTopic.name_en})</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Input
+              value={noteTitle}
+              onChange={(e) => setNoteTitle(e.target.value)}
+              placeholder="Note title..."
+            />
+
+            <div className="flex flex-wrap gap-2">
+              <PhotoUploader
+                onUploaded={({ url, ocrText }) => {
+                  setNoteText((prev) =>
+                    [prev, `![Study Photo](${url})`, ocrText ? `OCR:\n${ocrText}` : '']
+                      .filter(Boolean)
+                      .join('\n\n')
+                  );
+                }}
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant={listening ? 'destructive' : 'secondary'}
+                onClick={toggleVoiceNote}
+              >
+                {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                <span>{listening ? 'Stop Voice' : 'Voice Note'}</span>
+              </Button>
+            </div>
+
+            <Textarea
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+              placeholder="Write your key takeaways, snap a photo, or use voice note..."
+              className="min-h-[140px]"
+            />
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button
+                className="flex-1"
+                disabled={savingNote}
+                onClick={() => proceedToMcqs(true)}
+              >
+                {savingNote && <Loader2 className="h-4 w-4 animate-spin" />}
+                <span>Save Notes &amp; Start MCQs</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="secondary"
+                className="flex-1"
+                onClick={() => proceedToMcqs(false)}
+              >
+                Upload Notes Later → MCQs
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* STEP 3: Topic MCQs (+3 / -1 Negative Marking) */}
+      {step === 'mcq' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Swords className="h-4 w-4 text-[var(--color-accent)]" />
+              <span className="font-display text-sm font-bold">
+                Q {mcqIdx + 1} / {Math.max(1, mcqs.length)}
+              </span>
+            </div>
+            <Badge variant={netScore >= 0 ? 'success' : 'danger'}>
+              Points: {netScore >= 0 ? `+${netScore}` : netScore} (+3 / −1)
+            </Badge>
+          </div>
+
+          {loadingMcqs ? (
+            <Card>
+              <CardContent className="p-8 flex flex-col items-center gap-2 text-xs">
+                <Loader2 className="h-6 w-6 animate-spin text-[var(--color-accent)]" />
+                <span>Preparing topic MCQs...</span>
+              </CardContent>
+            </Card>
+          ) : mcqs[mcqIdx] ? (
+            <>
+              <MCQCard
+                mcq={mcqs[mcqIdx]}
+                selectedIndex={answers[mcqIdx] ?? null}
+                showFeedback={answers[mcqIdx] !== undefined}
+                lang={lang}
+                showNegativeBadge
+                onSelect={handleMcqSelect}
+              />
+              <div className="flex justify-between gap-2">
+                <Button
+                  variant="secondary"
+                  disabled={mcqIdx === 0}
+                  onClick={() => setMcqIdx((i) => i - 1)}
+                >
+                  Previous
+                </Button>
+                {mcqIdx < mcqs.length - 1 ? (
+                  <Button
+                    disabled={answers[mcqIdx] === undefined}
+                    onClick={() => setMcqIdx((i) => i + 1)}
+                  >
+                    Next Question
+                  </Button>
+                ) : (
+                  <Button
+                    disabled={answers[mcqIdx] === undefined}
+                    onClick={finishTopicFlow}
+                  >
+                    Finish &amp; Claim Rewards
+                  </Button>
+                )}
+              </div>
+            </>
+          ) : null}
+        </div>
+      )}
+
+      {/* STEP 4: Completion Card */}
+      {step === 'complete' && (
+        <Card className="border-[var(--color-success)]/40 bg-gradient-to-br from-[var(--color-success)]/15 via-[var(--color-surface)] to-[var(--color-accent)]/15">
+          <CardContent className="p-6 text-center space-y-4">
+            <div className="text-5xl">🏆🔥</div>
+            <h2 className="font-display text-2xl font-extrabold">
+              Topic Completed!
+            </h2>
+            <p className="text-sm text-[var(--color-text-secondary)]">
+              Accuracy: <strong>{earnedSummary.accuracy}%</strong> · Net MCQ Score:{' '}
+              <strong>{netScore}</strong>
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 text-left">
+              <div className="rounded-[var(--radius-input)] bg-[var(--color-surface)] p-3 border border-[var(--color-border)]">
+                <p className="text-[11px] text-[var(--color-text-muted)]">Completion XP</p>
+                <p className="font-display text-lg font-extrabold text-[var(--color-accent)]">
+                  +{earnedSummary.baseXp} XP
+                </p>
+              </div>
+              <div className="rounded-[var(--radius-input)] bg-[var(--color-surface)] p-3 border border-[var(--color-border)]">
+                <p className="text-[11px] text-[var(--color-text-muted)]">Mastery Bonus</p>
+                <p className="font-display text-lg font-extrabold text-[var(--color-reward-gold)]">
+                  +{earnedSummary.masteryBonus} XP
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2 pt-2">
+              <Button className="flex-1" onClick={() => setStep('list')}>
+                Next Topic on Day {day}
+              </Button>
+              <Link href="/" className="flex-1">
+                <Button variant="secondary" className="w-full">
+                  Back to Level Path
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Streak & Mastery Celebration Popup */}
+      <AnimatePresence>
+        <Dialog open={streakPopupOpen} onOpenChange={setStreakPopupOpen}>
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="text-center space-y-3 py-2"
+          >
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-flame)]/15 text-[var(--color-flame)]">
+              <Flame className="h-9 w-9 fill-current animate-pulse" />
+            </div>
+            <DialogTitle className="pr-0 text-xl">
+              Streak Going Strong! 🔥
+            </DialogTitle>
+            <p className="font-display text-3xl font-extrabold text-[var(--color-flame)]">
+              {earnedSummary.newStreak} Day Streak
+            </p>
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              Every 15 days of streak unlocks <strong>+2 Streak Freezes</strong>!
+            </p>
+            <div className="rounded-[var(--radius-input)] bg-[var(--color-surface-2)] p-3 space-y-1.5">
+              <div className="flex justify-between text-xs font-semibold">
+                <span>❄️ Freezes: {earnedSummary.newFreezes}</span>
+                <span>{earnedSummary.newStreak % 15} / 15 days to +2 Freezes</span>
+              </div>
+              <Progress value={((earnedSummary.newStreak % 15) / 15) * 100} className="h-2" />
+            </div>
+            {earnedSummary.masteryBonus > 0 && (
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-reward-gold)]/15 px-3 py-1 text-xs font-bold text-[var(--color-reward-gold)]">
+                <Crown className="h-3.5 w-3.5" />
+                <span>Mastery Bonus +{earnedSummary.masteryBonus} XP!</span>
+              </div>
+            )}
+            <Button
+              className="w-full mt-2"
+              onClick={() => {
+                setStreakPopupOpen(false);
+                router.refresh();
+              }}
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Keep Going!</span>
+            </Button>
+          </motion.div>
+        </Dialog>
+      </AnimatePresence>
+    </div>
+  );
+}

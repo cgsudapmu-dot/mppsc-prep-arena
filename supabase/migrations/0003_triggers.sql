@@ -121,9 +121,9 @@ begin
     end if;
   end if;
 
-  -- Earn 1 freeze every 7-day milestone (max 3)
-  if v_streak > 0 and (v_streak % 7 = 0) and v_freezes < 3 then
-    v_freezes := v_freezes + 1;
+  -- Earn 2 freezes every 15-day milestone (max 6)
+  if v_streak > 0 and (v_streak % 15 = 0) then
+    v_freezes := least(6, v_freezes + 2);
   end if;
 
   v_longest := greatest(coalesce(v_longest, 0), v_streak);
