@@ -5,17 +5,23 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { get, set } from 'idb-keyval';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
   Crown,
+  ExternalLink,
+  FileText,
   Flame,
   Loader2,
   Mic,
   MicOff,
   NotebookPen,
+  PlayCircle,
+  Plus,
+  Search,
   Sparkles,
   Swords,
 } from 'lucide-react';
@@ -33,6 +39,7 @@ import { useXp } from '@/hooks/useXp';
 import { useStreak } from '@/hooks/useStreak';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
+import { DAY_PLANS } from '@/lib/studyPlan';
 import { toast } from 'sonner';
 import type { MCQ, Subject, Topic } from '@/types';
 
@@ -41,6 +48,28 @@ type Step = 'list' | 'read' | 'notes' | 'mcq' | 'complete';
 interface TopicWithSubject extends Topic {
   subject?: Subject;
 }
+
+interface StudyVideo {
+  title: string;
+  youtubeId?: string;
+  query?: string;
+  url?: string;
+}
+
+interface StudyPdf {
+  title: string;
+  url: string;
+}
+
+interface CachedTopicPayload {
+  content: string;
+  images: Array<{ url: string; caption: string }>;
+  videos: StudyVideo[];
+  pdfs: StudyPdf[];
+  cachedAt: number;
+}
+
+const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 
 export default function LearnDayPage() {
   const { day: dayParam } = useParams<{ day: string }>();
@@ -59,7 +88,17 @@ export default function LearnDayPage() {
   const [activeTopic, setActiveTopic] = useState<TopicWithSubject | null>(null);
   const [studyContent, setStudyContent] = useState('');
   const [images, setImages] = useState<Array<{ url: string; caption: string }>>([]);
+  const [videos, setVideos] = useState<StudyVideo[]>([]);
+  const [pdfs, setPdfs] = useState<StudyPdf[]>([]);
   const [loadingContent, setLoadingContent] = useState(false);
+
+  // In-app Video / PDF modal & attach state
+  const [activeVideo, setActiveVideo] = useState<StudyVideo | null>(null);
+  const [activePdf, setActivePdf] = useState<StudyPdf | null>(null);
+  const [attachTitle, setAttachTitle] = useState('');
+  const [attachUrl, setAttachUrl] = useState('');
+  const [attachType, setAttachType] = useState<'pdf' | 'video'>('pdf');
+  const [attachOpen, setAttachOpen] = useState(false);
 
   // Notes state
   const [noteTitle, setNoteTitle] = useState('');
@@ -85,6 +124,7 @@ export default function LearnDayPage() {
     newFreezes: 0,
   });
 
+  const dayPlan = DAY_PLANS[(day - 1) % DAY_PLANS.length];
   const currentStreakDay = Math.max(1, (profile?.streak ?? 0) + 1);
   const isRevision = day < currentStreakDay;
 
@@ -94,21 +134,28 @@ export default function LearnDayPage() {
         const supabase = createClient();
         const [{ data: subs }, { data: allTopics }] = await Promise.all([
           supabase.from('subjects').select('*').order('unit_no'),
-          supabase.from('topics').select('*').order('code'),
+          supabase.from('topics').select('*'),
         ]);
 
         const subMap = new Map((subs ?? []).map((s) => [s.id, s as Subject]));
-        const list = (allTopics ?? []).map((t) => ({
+        const topicList: TopicWithSubject[] = (allTopics ?? []).map((t) => ({
           ...(t as Topic),
           subject: subMap.get(t.subject_id),
         }));
 
-        if (list.length > 0) {
+        const byCode = new Map(topicList.map((t) => [t.code, t]));
+        const planned = dayPlan.topicCodes
+          .map((code) => byCode.get(code))
+          .filter((t): t is TopicWithSubject => Boolean(t));
+
+        if (planned.length > 0) {
+          setTopics(planned);
+        } else if (topicList.length > 0) {
           const perDay = 4;
-          const start = ((day - 1) * perDay) % list.length;
+          const start = ((day - 1) * perDay) % topicList.length;
           const slice: TopicWithSubject[] = [];
           for (let i = 0; i < perDay; i++) {
-            slice.push(list[(start + i) % list.length]);
+            slice.push(topicList[(start + i) % topicList.length]);
           }
           setTopics(slice);
         }
@@ -126,7 +173,7 @@ export default function LearnDayPage() {
       }
     };
     load();
-  }, [day, user]);
+  }, [day, dayPlan, user]);
 
   const openTopic = async (topic: TopicWithSubject) => {
     setActiveTopic(topic);
@@ -136,26 +183,79 @@ export default function LearnDayPage() {
     setMcqIdx(0);
     setNetScore(0);
     setStep('read');
-    setLoadingContent(true);
 
+    const cacheKey = `mppsc_topic_cache_${topic.code}_${lang}`;
+    const cached = await get<CachedTopicPayload>(cacheKey).catch(() => undefined);
+    if (cached && Date.now() - cached.cachedAt < FIVE_DAYS_MS) {
+      setStudyContent(cached.content);
+      setImages(cached.images);
+      setVideos(cached.videos);
+      setPdfs(cached.pdfs);
+      return;
+    }
+
+    setLoadingContent(true);
     try {
       const res = await fetch('/api/study/topic-content', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          topicId: topic.id,
+          topicCode: topic.code,
           topicName: lang === 'hi' ? topic.name_hi : topic.name_en,
           subjectName: topic.subject?.name_en,
           lang,
         }),
       });
       const data = await res.json();
-      setStudyContent(data.content || topic.description_en || topic.name_en);
-      setImages(Array.isArray(data.images) ? data.images : []);
+      const payload: CachedTopicPayload = {
+        content: data.content || topic.description_en || topic.name_en,
+        images: Array.isArray(data.images) ? data.images : [],
+        videos: Array.isArray(data.videos) ? data.videos : [],
+        pdfs: Array.isArray(data.pdfs) ? data.pdfs : [],
+        cachedAt: Date.now(),
+      };
+      setStudyContent(payload.content);
+      setImages(payload.images);
+      setVideos(payload.videos);
+      setPdfs(payload.pdfs);
+      await set(cacheKey, payload);
     } catch {
       setStudyContent(topic.description_en || `Study notes for ${topic.name_en}.`);
       setImages([]);
+      setVideos([]);
+      setPdfs([]);
     } finally {
       setLoadingContent(false);
+    }
+  };
+
+  const handleAttachResource = async () => {
+    if (!activeTopic || !attachTitle.trim() || !attachUrl.trim()) {
+      toast.error('Title and URL are required');
+      return;
+    }
+    try {
+      const res = await fetch('/api/study/topic-content', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topicId: activeTopic.id,
+          type: attachType,
+          title: attachTitle.trim(),
+          url: attachUrl.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to attach');
+      if (attachType === 'pdf' && Array.isArray(data.pdfs)) setPdfs(data.pdfs);
+      if (attachType === 'video' && Array.isArray(data.videos)) setVideos(data.videos);
+      setAttachTitle('');
+      setAttachUrl('');
+      setAttachOpen(false);
+      toast.success('Attached to topic!');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Attach failed');
     }
   };
 
@@ -260,7 +360,6 @@ export default function LearnDayPage() {
         if (subjectMcqs && subjectMcqs.length > 0) {
           setMcqs(subjectMcqs as MCQ[]);
         } else {
-          // Try AI generation if configured
           const aiRes = await fetch('/api/ai/generate-mcqs', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -278,7 +377,6 @@ export default function LearnDayPage() {
               return;
             }
           }
-          // Fallback MCQs
           setMcqs([
             {
               id: `local-${activeTopic.id}-1`,
@@ -320,7 +418,6 @@ export default function LearnDayPage() {
     const isCorrect = optIdx === current.correct_index;
 
     setAnswers((prev) => ({ ...prev, [mcqIdx]: optIdx }));
-    // +3 for correct, -1 (1/3rd negative marking) for wrong
     setNetScore((prev) => prev + (isCorrect ? 3 : -1));
 
     if (user && !current.id.startsWith('local-')) {
@@ -352,7 +449,6 @@ export default function LearnDayPage() {
     const correctCount = mcqs.filter((m, idx) => answers[idx] === m.correct_index).length;
     const accuracy = mcqs.length > 0 ? Math.round((correctCount / mcqs.length) * 100) : 100;
 
-    // Fewer XP for previous day revision; full + extra mastery bonus for current day / >= 80% accuracy
     const baseXp = isRevision ? 10 : 25 + Math.max(0, netScore);
     const masteryBonus = accuracy >= 80 ? (isRevision ? 5 : 15) : 0;
     const totalAward = baseXp + masteryBonus;
@@ -428,11 +524,13 @@ export default function LearnDayPage() {
               <Badge variant={isRevision ? 'secondary' : 'success'}>
                 Day {day} {isRevision ? '· Revision' : '· Active'}
               </Badge>
-              {activeTopic && (
-                <span className="truncate text-xs font-semibold text-[var(--color-text-secondary)]">
-                  {lang === 'hi' ? activeTopic.name_hi : activeTopic.name_en}
-                </span>
-              )}
+              <span className="truncate text-xs font-semibold text-[var(--color-text-secondary)]">
+                {activeTopic
+                  ? lang === 'hi'
+                    ? activeTopic.name_hi
+                    : activeTopic.name_en
+                  : dayPlan.title}
+              </span>
             </div>
             <span className="font-display text-xs font-bold text-[var(--color-accent)] shrink-0">
               {stepProgress}%
@@ -452,12 +550,15 @@ export default function LearnDayPage() {
       {/* STEP 0: Topics for this Day */}
       {step === 'list' && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-bold">
-              Day {day} Subjects &amp; Topics
-            </h2>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-bold">
+                Day {day}: {dayPlan.title}
+              </h2>
+              <p className="text-xs text-[var(--color-text-secondary)]">{dayPlan.subtitle}</p>
+            </div>
             {isRevision && (
-              <Badge variant="warning">Revision Mode (Reduced XP)</Badge>
+              <Badge variant="warning">Revision (Reduced XP)</Badge>
             )}
           </div>
 
@@ -517,13 +618,13 @@ export default function LearnDayPage() {
         </div>
       )}
 
-      {/* STEP 1: Read Topic + Internet Images */}
+      {/* STEP 1: Read Topic + Internet Images + YouTube + PDFs */}
       {step === 'read' && activeTopic && (
         <div className="space-y-4">
           <Card>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-base flex items-center gap-2">
+                <CardTitle className="text-base flex items-center gap-2 min-w-0">
                   <BookOpen className="h-4 w-4 text-[var(--color-accent)] shrink-0" />
                   <span className="truncate">
                     {lang === 'hi' ? activeTopic.name_hi : activeTopic.name_en}
@@ -538,7 +639,7 @@ export default function LearnDayPage() {
               {loadingContent ? (
                 <div className="py-10 flex flex-col items-center gap-2 text-xs text-[var(--color-text-secondary)]">
                   <Loader2 className="h-6 w-6 animate-spin text-[var(--color-accent)]" />
-                  <span>Fetching study guide &amp; visual images...</span>
+                  <span>Loading topic notes, images &amp; study resources...</span>
                 </div>
               ) : (
                 <>
@@ -567,6 +668,65 @@ export default function LearnDayPage() {
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {studyContent}
                     </ReactMarkdown>
+                  </div>
+
+                  {/* Extra Study: In-App YouTube Videos & Topic PDFs */}
+                  <div className="border-t border-[var(--color-border)] pt-3 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
+                        Extra Study (Videos &amp; PDFs)
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setAttachOpen(true)}
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Attach</span>
+                      </Button>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {videos.map((v, idx) => (
+                        <Button
+                          key={idx}
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setActiveVideo(v)}
+                        >
+                          <PlayCircle className="h-4 w-4 text-[var(--color-danger)]" />
+                          <span className="truncate max-w-[180px]">{v.title}</span>
+                        </Button>
+                      ))}
+
+                      {pdfs.map((p, idx) => (
+                        <Button
+                          key={idx}
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setActivePdf(p)}
+                        >
+                          <FileText className="h-4 w-4 text-[var(--color-accent)]" />
+                          <span className="truncate max-w-[180px]">{p.title}</span>
+                        </Button>
+                      ))}
+
+                      <a
+                        href={`https://www.google.com/search?q=${encodeURIComponent(
+                          `${activeTopic.name_en} MPPSC notes filetype:pdf`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Button type="button" size="sm" variant="outline">
+                          <Search className="h-3.5 w-3.5" />
+                          <span>Search Topic PDFs</span>
+                        </Button>
+                      </a>
+                    </div>
                   </div>
                 </>
               )}
@@ -758,6 +918,104 @@ export default function LearnDayPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* In-App YouTube Player Modal */}
+      <Dialog open={activeVideo !== null} onOpenChange={(o) => !o && setActiveVideo(null)}>
+        {activeVideo && (
+          <div className="space-y-3">
+            <DialogTitle>{activeVideo.title}</DialogTitle>
+            {activeVideo.youtubeId ? (
+              <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
+                <iframe
+                  className="h-full w-full"
+                  src={`https://www.youtube.com/embed/${activeVideo.youtubeId}`}
+                  title={activeVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Search YouTube lectures for this topic:
+              </p>
+            )}
+            <a
+              href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                activeVideo.query || activeVideo.title
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] hover:underline"
+            >
+              <span>Open more lectures on YouTube</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        )}
+      </Dialog>
+
+      {/* In-App PDF Viewer Modal */}
+      <Dialog open={activePdf !== null} onOpenChange={(o) => !o && setActivePdf(null)}>
+        {activePdf && (
+          <div className="space-y-3">
+            <DialogTitle>{activePdf.title}</DialogTitle>
+            <div className="h-72 w-full overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)]">
+              <iframe
+                src={activePdf.url}
+                title={activePdf.title}
+                className="h-full w-full"
+              />
+            </div>
+            <a
+              href={activePdf.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] hover:underline"
+            >
+              <span>Download / Open PDF in full tab</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        )}
+      </Dialog>
+
+      {/* Attach Custom PDF / YouTube Resource Modal */}
+      <Dialog open={attachOpen} onOpenChange={setAttachOpen}>
+        <DialogTitle>Attach PDF or YouTube Video</DialogTitle>
+        <div className="mt-4 space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={attachType === 'pdf' ? 'default' : 'secondary'}
+              onClick={() => setAttachType('pdf')}
+            >
+              PDF Link
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={attachType === 'video' ? 'default' : 'secondary'}
+              onClick={() => setAttachType('video')}
+            >
+              YouTube Video
+            </Button>
+          </div>
+          <Input
+            placeholder="Title (e.g. MP Dynasties Notes PDF)"
+            value={attachTitle}
+            onChange={(e) => setAttachTitle(e.target.value)}
+          />
+          <Input
+            placeholder={attachType === 'pdf' ? 'https://.../notes.pdf' : 'https://youtube.com/watch?v=...'}
+            value={attachUrl}
+            onChange={(e) => setAttachUrl(e.target.value)}
+          />
+          <Button className="w-full" onClick={handleAttachResource}>
+            Save Resource
+          </Button>
+        </div>
+      </Dialog>
 
       {/* Streak & Mastery Celebration Popup */}
       <AnimatePresence>

@@ -12,6 +12,7 @@
     "db:push": "supabase db push",
     "db:reset": "supabase db reset",
     "seed": "tsx scripts/seed.ts",
+    "seed:topics": "tsx --env-file=.env.local scripts/seed-topic-content.ts",
     "import-pyq": "tsx scripts/import-pyq.ts"
   },
   "dependencies": {
