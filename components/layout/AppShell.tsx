@@ -28,6 +28,7 @@ import { useUIStore } from '@/store/uiStore';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { BrandLogo } from '@/components/shared/BrandLogo';
+import { BadgeUnlockModal } from '@/components/gamification/BadgeUnlockModal';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   useAuth();
@@ -192,6 +193,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
 
         <BottomNav />
+        <BadgeUnlockModal />
       </div>
     </div>
   );

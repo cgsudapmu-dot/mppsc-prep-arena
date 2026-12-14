@@ -5,12 +5,13 @@ import { BadgeCard } from '@/components/gamification/BadgeCard';
 import { BadgeHex } from '@/components/gamification/BadgeHex';
 import { Dialog, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { createClient } from '@/lib/supabase/client';
+import { checkAndAwardBadges } from '@/lib/awardBadges';
 import { useUIStore } from '@/store/uiStore';
 import { t } from '@/lib/i18n';
 import type { Badge, UserBadge } from '@/types';
 
 export default function BadgesPage() {
-  const { lang } = useUIStore();
+  const { lang, enqueueBadges } = useUIStore();
   const [badges, setBadges] = useState<Badge[]>([]);
   const [earnedMap, setEarnedMap] = useState<Map<string, string>>(new Map());
   const [selected, setSelected] = useState<Badge | null>(null);
@@ -25,6 +26,11 @@ export default function BadgesPage() {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
+        const newlyUnlocked = await checkAndAwardBadges(user.id).catch(() => []);
+        if (newlyUnlocked.length > 0) {
+          enqueueBadges(newlyUnlocked);
+        }
+
         const { data: ub } = await supabase
           .from('user_badges')
           .select('badge_id, awarded_at')
@@ -37,7 +43,7 @@ export default function BadgesPage() {
       }
     };
     load();
-  }, []);
+  }, [enqueueBadges]);
 
   return (
     <div className="space-y-4">

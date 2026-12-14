@@ -5,11 +5,12 @@ import { createClient } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import { XP_RULES, type XPReason } from '@/lib/xp';
+import { checkAndAwardBadges } from '@/lib/awardBadges';
 import { notify } from '@/lib/toast';
 
 export function useXp() {
   const { profile, setProfile } = useAuthStore();
-  const { showLevelUp } = useUIStore();
+  const { showLevelUp, enqueueBadges } = useUIStore();
 
   const awardXp = useCallback(
     async (amountOrReason: number | XPReason, reasonLabel?: string) => {
@@ -56,9 +57,19 @@ export function useXp() {
         }
       }
 
+      if (profile?.id) {
+        checkAndAwardBadges(profile.id)
+          .then((unlocked) => {
+            if (unlocked.length > 0) {
+              enqueueBadges(unlocked);
+            }
+          })
+          .catch(() => {});
+      }
+
       return res;
     },
-    [profile, setProfile, showLevelUp]
+    [profile, setProfile, showLevelUp, enqueueBadges]
   );
 
   return { awardXp };

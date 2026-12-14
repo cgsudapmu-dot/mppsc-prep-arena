@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Lang, Theme } from '@/types';
+import type { Badge, Lang, Theme } from '@/types';
 
 export type ColorPalette = 'violet' | 'saffron' | 'emerald' | 'ocean' | 'rose';
 
@@ -11,6 +11,7 @@ interface UIState {
   activeSubjectCode: string | null;
   activeTopicCode: string | null;
   levelUpModal: { open: boolean; level: number; xp: number } | null;
+  badgeQueue: Badge[];
   setTheme: (theme: Theme, userId?: string) => void;
   setPalette: (palette: ColorPalette, userId?: string) => void;
   setLang: (lang: Lang) => void;
@@ -19,6 +20,8 @@ interface UIState {
   setActiveTopic: (code: string | null) => void;
   showLevelUp: (level: number, xp: number) => void;
   closeLevelUp: () => void;
+  enqueueBadges: (badges: Badge[]) => void;
+  shiftBadge: () => void;
 }
 
 export const useUIStore = create<UIState>((set) => ({
@@ -29,6 +32,7 @@ export const useUIStore = create<UIState>((set) => ({
   activeSubjectCode: null,
   activeTopicCode: null,
   levelUpModal: null,
+  badgeQueue: [],
   setTheme: (theme, userId) => {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-theme', theme);
@@ -53,4 +57,12 @@ export const useUIStore = create<UIState>((set) => ({
   setActiveTopic: (activeTopicCode) => set({ activeTopicCode }),
   showLevelUp: (level, xp) => set({ levelUpModal: { open: true, level, xp } }),
   closeLevelUp: () => set({ levelUpModal: null }),
+  enqueueBadges: (badges) =>
+    set((s) => ({
+      badgeQueue: [
+        ...s.badgeQueue,
+        ...badges.filter((b) => !s.badgeQueue.some((q) => q.id === b.id)),
+      ],
+    })),
+  shiftBadge: () => set((s) => ({ badgeQueue: s.badgeQueue.slice(1) })),
 }));
