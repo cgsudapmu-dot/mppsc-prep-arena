@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { chat, MODELS } from '@/lib/openrouter';
 import {
   EXPLAIN_SIMPLER_PROMPT,
@@ -70,6 +70,7 @@ export async function POST(
       systemPrompt,
       messages: [{ role: 'user', content: body.text }],
       stream: false,
+      maxTokens: action === 'generate-mcqs' ? 1600 : 800,
     });
 
     const data = await res.json();
@@ -86,7 +87,8 @@ export async function POST(
 
     if (action === 'generate-mcqs') {
       const cleaned = content.replace(/```json\s*|\s*```/g, '').trim();
-      const parsed = JSON.parse(cleaned) as Array<{
+      const jsonMatch = cleaned.match(/\[[\s\S]*\]/);
+      const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned) as Array<{
         difficulty?: 'easy' | 'medium' | 'hard';
         question_en: string;
         question_hi?: string;
@@ -97,9 +99,10 @@ export async function POST(
         explanation_hi?: string;
       }>;
 
+      const service = createServiceClient();
       let subjectId = body.subjectId;
       if (!subjectId) {
-        const { data: firstSub } = await supabase
+        const { data: firstSub } = await service
           .from('subjects')
           .select('id')
           .limit(1)
@@ -116,25 +119,44 @@ export async function POST(
           question_hi: q.question_hi ?? null,
           options_en: q.options_en,
           options_hi: q.options_hi ?? null,
-          correct_index: q.correct_index,
+          correct_index: Math.max(0, Math.min(3, Number(q.correct_index) || 0)),
           explanation_en: q.explanation_en ?? null,
           explanation_hi: q.explanation_hi ?? null,
-          source: 'ai_note',
+          source: 'ai_tutor',
           ai_generated: true,
         }));
 
-        const { data: inserted, error: insErr } = await supabase
+        const { data: inserted, error: insErr } = await service
           .from('mcqs')
           .insert(rows)
           .select();
 
-        if (insErr) {
-          return NextResponse.json({ mcqs: rows, warning: insErr.message });
+        const finalMcqs = inserted && inserted.length > 0 ? inserted : rows;
+        let quizId: string | null = null;
+
+        if (inserted && inserted.length > 0) {
+          const { data: quizRow } = await supabase
+            .from('quizzes')
+            .insert({
+              user_id: user.id,
+              type: 'topic',
+              subject_id: subjectId,
+              topic_id: body.topicId ?? null,
+              mcq_ids: inserted.map((m) => m.id),
+              max_score: inserted.length,
+            })
+            .select('id')
+            .single();
+          quizId = quizRow?.id ?? null;
         }
-        return NextResponse.json({ mcqs: inserted });
+
+        if (insErr) {
+          return NextResponse.json({ mcqs: finalMcqs, quizId, warning: insErr.message });
+        }
+        return NextResponse.json({ mcqs: finalMcqs, quizId });
       }
 
-      return NextResponse.json({ mcqs: parsed });
+      return NextResponse.json({ mcqs: parsed, quizId: null });
     }
 
     return NextResponse.json({ result: content });

@@ -8,6 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogTitle } from '@/components/ui/dialog';
+import { MCQSession } from '@/components/mcqs/MCQSession';
 import { createClient } from '@/lib/supabase/client';
 import { MODELS, type ModelKey } from '@/lib/openrouter';
 import { TUTOR_SYSTEM } from '@/lib/prompts';
@@ -17,7 +18,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useXp } from '@/hooks/useXp';
 import { t } from '@/lib/i18n';
 import { notify } from '@/lib/toast';
-import type { ChatMessage } from '@/types';
+import type { ChatMessage, MCQ } from '@/types';
 
 const DEFAULT_FOLDERS = ['MP History & Culture', 'MP Geography', 'Indian Polity'];
 
@@ -47,6 +48,9 @@ export function ChatWindow({
   const [newFolderName, setNewFolderName] = useState('');
   const [selectedDay, setSelectedDay] = useState<string>('');
   const [savingNote, setSavingNote] = useState(false);
+
+  // Generated Quiz Popup state
+  const [quizPopupMcqs, setQuizPopupMcqs] = useState<MCQ[] | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -246,7 +250,11 @@ export function ChatWindow({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Quiz generation failed');
-      notify.success(`Generated ${data.mcqs?.length ?? 5} MCQs! Go to Practice to solve them.`, {
+      const mcqs = (data.mcqs ?? []) as MCQ[];
+      if (mcqs.length === 0) throw new Error('No MCQs returned');
+
+      setQuizPopupMcqs(mcqs);
+      notify.success(`Generated ${mcqs.length} MCQs & saved to Quizzes!`, {
         icon: <Sparkles className="h-5 w-5 text-[#8B5CF6]" />,
       });
     } catch (err) {
@@ -373,6 +381,26 @@ export function ChatWindow({
             {savingNote ? 'Saving...' : 'Save Note (+15 XP)'}
           </Button>
         </div>
+      </Dialog>
+
+      {/* Generated AI Quiz Popup */}
+      <Dialog open={quizPopupMcqs !== null} onOpenChange={(o) => !o && setQuizPopupMcqs(null)}>
+        {quizPopupMcqs && (
+          <div className="space-y-3 max-h-[78vh] overflow-y-auto pr-1">
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-[var(--color-accent)]" />
+              <span>AI Generated Quiz ({quizPopupMcqs.length} Q)</span>
+            </DialogTitle>
+            <MCQSession
+              mcqs={quizPopupMcqs}
+              mode="practice"
+              onComplete={() => {
+                awardXp('QUIZ_COMPLETE');
+                notify.success('AI Quiz completed! Saved in Quizzes for future redo.');
+              }}
+            />
+          </div>
+        )}
       </Dialog>
     </div>
   );

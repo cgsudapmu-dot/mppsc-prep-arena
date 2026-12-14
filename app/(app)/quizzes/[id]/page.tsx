@@ -21,6 +21,25 @@ export default function QuizSessionPage() {
     const load = async () => {
       try {
         const supabase = createClient();
+        const isTemplate = ['daily', 'weekly', 'topic', 'boss'].includes(id);
+        if (!isTemplate) {
+          const { data: quizRow } = await supabase
+            .from('quizzes')
+            .select('mcq_ids')
+            .eq('id', id)
+            .maybeSingle();
+
+          if (quizRow?.mcq_ids && quizRow.mcq_ids.length > 0) {
+            const { data: savedMcqs } = await supabase
+              .from('mcqs')
+              .select('*')
+              .in('id', quizRow.mcq_ids);
+            if (savedMcqs) {
+              setMcqs(savedMcqs as MCQ[]);
+              return;
+            }
+          }
+        }
         const { data } = await supabase.from('mcqs').select('*').limit(limit);
         if (data) setMcqs(data as MCQ[]);
       } finally {
@@ -28,7 +47,7 @@ export default function QuizSessionPage() {
       }
     };
     load();
-  }, [limit]);
+  }, [id, limit]);
 
   const handleComplete = async (stats: {
     total: number;
