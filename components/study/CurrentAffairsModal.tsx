@@ -39,14 +39,27 @@ export function CurrentAffairsModal({
     if (tab === 'daily') {
       fetch(`/api/study/current-affairs?lang=${lang}&date=${date}`)
         .then((r) => r.json())
-        .then((d) => setDailySummary(d.summary || 'No current affairs found for this date.'))
+        .then((d) => {
+          const s = Array.isArray(d.summary) ? d.summary.join('\n') : String(d.summary ?? '');
+          setDailySummary(s || 'No current affairs found for this date.');
+        })
         .catch(() => setDailySummary('Could not load current affairs.'))
         .finally(() => setLoading(false));
     } else {
       const month = date.slice(0, 7);
       fetch(`/api/study/current-affairs?lang=${lang}&mode=monthly&month=${month}`)
         .then((r) => r.json())
-        .then((d) => setMonthlyItems(Array.isArray(d.items) ? d.items : []))
+        .then((d) => {
+          const items = Array.isArray(d.items)
+            ? d.items.map((it: { date: string; summary: string | string[] }) => ({
+                date: it.date,
+                summary: Array.isArray(it.summary)
+                  ? it.summary.join('\n')
+                  : String(it.summary ?? ''),
+              }))
+            : [];
+          setMonthlyItems(items);
+        })
         .catch(() => setMonthlyItems([]))
         .finally(() => setLoading(false));
     }

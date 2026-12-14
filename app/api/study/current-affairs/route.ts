@@ -132,9 +132,9 @@ ${headlinesText}`;
         const raw = (aiJson.choices?.[0]?.message?.content ?? '')
           .replace(/```json\s*|\s*```/g, '')
           .trim();
-        const parsed = JSON.parse(raw) as { en?: string; hi?: string };
-        summaryEn = parsed.en ?? '';
-        summaryHi = parsed.hi ?? '';
+        const parsed = JSON.parse(raw) as { en?: string | string[]; hi?: string | string[] };
+        summaryEn = Array.isArray(parsed.en) ? parsed.en.join('\n') : String(parsed.en ?? '');
+        summaryHi = Array.isArray(parsed.hi) ? parsed.hi.join('\n') : String(parsed.hi ?? '');
       } catch {
         // Fallback below
       }

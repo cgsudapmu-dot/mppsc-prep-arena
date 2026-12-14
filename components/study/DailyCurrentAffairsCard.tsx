@@ -100,7 +100,11 @@ export function DailyCurrentAffairsCard() {
         ) : data ? (
           <>
             <div className="prose prose-sm max-w-none text-xs leading-relaxed text-[var(--color-text-primary)] [&_ul]:space-y-1">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{data.summary}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {Array.isArray(data.summary)
+                  ? (data.summary as unknown as string[]).join('\n')
+                  : String(data.summary ?? '')}
+              </ReactMarkdown>
             </div>
 
             {data.sources.length > 0 && (
