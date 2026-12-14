@@ -22,20 +22,25 @@ export async function GET(req: NextRequest) {
     }
 
     const html = await res.text();
-    const seen = new Set<string>();
+    const seen = new Set<string>(['M7lc1UVf-VE']);
     const videos: Array<{ videoId: string; title: string }> = [];
 
-    // Extract videoId + title pairs from YouTube's embedded ytInitialData JSON
-    const rendererRegex =
-      /"videoRenderer":\{"videoId":"([a-zA-Z0-9_-]{11})"[\s\S]*?"title":\{"runs":\[\{"text":"([^"]+)"/g;
-    let match: RegExpExecArray | null;
-    while ((match = rendererRegex.exec(html)) !== null && videos.length < 5) {
-      const videoId = match[1];
-      const title = match[2].replace(/\\u0026/g, '&').replace(/\\"/g, '"');
-      if (!seen.has(videoId)) {
-        seen.add(videoId);
-        videos.push({ videoId, title });
-      }
+    for (const chunk of html.split('"videoRenderer":').slice(1)) {
+      const head = chunk.slice(0, 2500);
+      const vidMatch = head.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
+      if (!vidMatch) continue;
+      const videoId = vidMatch[1];
+      if (seen.has(videoId)) continue;
+
+      const titleMatch =
+        head.match(/"title":\{"runs":\[\{"text":"([^"]+)"/) ||
+        head.match(/"title":\{"simpleText":"([^"]+)"/);
+      const title = titleMatch
+        ? titleMatch[1].replace(/\\u0026/g, '&').replace(/\\"/g, '"')
+        : `${query} — Lecture ${videos.length + 1}`;
+      seen.add(videoId);
+      videos.push({ videoId, title });
+      if (videos.length >= 5) break;
     }
 
     // Fallback: extract raw videoIds if renderer regex missed any

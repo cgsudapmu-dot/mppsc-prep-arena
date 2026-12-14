@@ -99,6 +99,7 @@ export default function LearnDayPage() {
   const [activeVideo, setActiveVideo] = useState<StudyVideo | null>(null);
   const [resolvedVideos, setResolvedVideos] = useState<Array<{ videoId: string; title: string }>>([]);
   const [resolvingVideo, setResolvingVideo] = useState(false);
+  const [videoXpClaimed, setVideoXpClaimed] = useState<Record<string, boolean>>({});
   const videoWrapperRef = useRef<HTMLDivElement | null>(null);
   const [activePdf, setActivePdf] = useState<StudyPdf | null>(null);
   const [attachTitle, setAttachTitle] = useState('');
@@ -210,7 +211,7 @@ export default function LearnDayPage() {
           for (const code of nextPlan.topicCodes) {
             const t = byCode.get(code);
             if (!t) continue;
-            const cKey = `mppsc_topic_cache_v2_${t.code}_${lang}`;
+            const cKey = `mppsc_topic_cache_v3_${t.code}_${lang}`;
             const existing = await get<CachedTopicPayload>(cKey).catch(() => undefined);
             if (!existing || Date.now() - existing.cachedAt >= FIVE_DAYS_MS) {
               fetch('/api/study/topic-content', {
@@ -256,7 +257,7 @@ export default function LearnDayPage() {
     setNetScore(0);
     setStep('read');
 
-    const cacheKey = `mppsc_topic_cache_v2_${topic.code}_${lang}`;
+    const cacheKey = `mppsc_topic_cache_v3_${topic.code}_${lang}`;
     const cached = await get<CachedTopicPayload>(cacheKey).catch(() => undefined);
     if (cached && Date.now() - cached.cachedAt < FIVE_DAYS_MS) {
       setStudyContent(cached.content);
@@ -1153,12 +1154,34 @@ export default function LearnDayPage() {
                 <span>Open more lectures on YouTube</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
-              {activeVideo.youtubeId && (
-                <Button type="button" size="sm" variant="secondary" onClick={handleVideoFullscreen}>
-                  <Maximize2 className="h-3.5 w-3.5" />
-                  <span>Fullscreen</span>
-                </Button>
-              )}
+              <div className="flex items-center gap-2">
+                {activeTopic && !videoXpClaimed[activeTopic.id] ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={async () => {
+                      const xpGain = isRevision ? 5 : 10;
+                      setVideoXpClaimed((prev) => ({ ...prev, [activeTopic.id]: true }));
+                      await awardXp(xpGain, 'VIDEO_WATCHED');
+                      toast.success(`+${xpGain} XP earned for watching lecture!`);
+                    }}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>Mark Watched (+{isRevision ? 5 : 10} XP)</span>
+                  </Button>
+                ) : activeTopic ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-500">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>XP Claimed</span>
+                  </span>
+                ) : null}
+                {activeVideo.youtubeId && (
+                  <Button type="button" size="sm" variant="secondary" onClick={handleVideoFullscreen}>
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    <span>Fullscreen</span>
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         )}
