@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import { XP_RULES, type XPReason } from '@/lib/xp';
-import { toast } from 'sonner';
+import { notify } from '@/lib/toast';
 
 export function useXp() {
   const { profile, setProfile } = useAuthStore();
@@ -47,7 +47,7 @@ export function useXp() {
         });
       }
 
-      toast.success(`+${amount} XP`, { duration: 1800 });
+      notify.xp(`+${amount} XP`);
 
       if (res.leveled_up) {
         showLevelUp(res.level, res.xp);

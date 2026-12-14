@@ -1,15 +1,18 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { BookmarkCheck, Sparkles } from 'lucide-react';
 import { MessageBubble } from './MessageBubble';
 import { ChatInput } from './ChatInput';
 import { Progress } from '@/components/ui/progress';
+import { createClient } from '@/lib/supabase/client';
 import { MODELS, type ModelKey } from '@/lib/openrouter';
 import { TUTOR_SYSTEM } from '@/lib/prompts';
 import { useUIStore } from '@/store/uiStore';
 import { useAuthStore } from '@/store/authStore';
+import { useXp } from '@/hooks/useXp';
 import { t } from '@/lib/i18n';
-import { toast } from 'sonner';
+import { notify } from '@/lib/toast';
 import type { ChatMessage } from '@/types';
 
 export function ChatWindow({
@@ -20,7 +23,8 @@ export function ChatWindow({
   initialMessages?: ChatMessage[];
 }) {
   const { lang, activeSubjectCode, activeTopicCode } = useUIStore();
-  const { profile } = useAuthStore();
+  const { user, profile } = useAuthStore();
+  const { awardXp } = useXp();
   const [messages, setMessages] = useState<
     Array<Pick<ChatMessage, 'role' | 'content' | 'citations'>>
   >(initialMessages);
@@ -102,7 +106,7 @@ export function ChatWindow({
         }
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to send message');
+      notify.error(err instanceof Error ? err.message : 'Failed to send message');
       setMessages(nextMessages);
     } finally {
       setStreaming(false);
@@ -111,16 +115,50 @@ export function ChatWindow({
 
   const handleSaveAsNote = async (content: string) => {
     try {
-      const res = await fetch('/api/ai/summarize', {
+      if (!user) {
+        notify.warning('Sign in to save notes to your account');
+        return;
+      }
+      const firstLine = content
+        .split('\n')
+        .map((l) => l.replace(/^#+\s*|\*\*/g, '').trim())
+        .find(Boolean);
+      const title = (firstLine || 'AI Tutor Note').slice(0, 80);
+
+      const supabase = createClient();
+      const { error } = await supabase.from('notes').insert({
+        user_id: user.id,
+        title,
+        content_text: content,
+        content_json: [{ type: 'paragraph', content }],
+        tags: ['ai-tutor'],
+      });
+      if (error) throw error;
+
+      await awardXp('NOTE_CREATED');
+      notify.success('Saved to Study Notes! (+15 XP)', {
+        icon: <BookmarkCheck className="h-5 w-5 text-[#10B981]" />,
+      });
+    } catch (err) {
+      notify.error(err instanceof Error ? err.message : 'Could not save note');
+    }
+  };
+
+  const handleGenerateQuiz = async (content: string) => {
+    try {
+      notify.info('Generating 5 MCQs from this answer...');
+      const res = await fetch('/api/ai/generate-mcqs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: content, lang }),
       });
-      if (res.ok) {
-        toast.success('Summary prepared — copy to Notes!');
-      }
-    } catch {
-      toast.error('Could not save note');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Quiz generation failed');
+      notify.success(`Generated ${data.mcqs?.length ?? 5} MCQs! Go to Practice to solve them.`, {
+        icon: <Sparkles className="h-5 w-5 text-[#8B5CF6]" />,
+      });
+    } catch (err) {
+      notify.error(err instanceof Error ? err.message : 'Could not generate MCQs');
     }
   };
 
@@ -168,6 +206,7 @@ export function ChatWindow({
             key={idx}
             message={m}
             onSaveAsNote={handleSaveAsNote}
+            onGenerateQuiz={handleGenerateQuiz}
           />
         ))}
         <div ref={bottomRef} />
