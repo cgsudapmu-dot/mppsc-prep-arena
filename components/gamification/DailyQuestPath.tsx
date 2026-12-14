@@ -1,18 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { BookOpen, Check, Crown, Lock, RotateCcw, Star } from 'lucide-react';
+import { BookOpen, Check, Crown, Lock, RotateCcw, Star, Swords } from 'lucide-react';
+import { DAY_PLANS } from '@/lib/studyPlan';
 import { cn } from '@/lib/utils';
-
-interface LevelNode {
-  day: number;
-  title: string;
-  subtitle: string;
-  status: 'completed' | 'current' | 'locked';
-  mastered?: boolean;
-}
 
 export function DailyQuestPath({
   currentDay = 1,
@@ -26,60 +20,73 @@ export function DailyQuestPath({
   const completedSet = new Set(completedDays);
   const masteredSet = new Set(masteredDays);
 
-  const dayTopics = [
-    { title: 'MP Dynasties & Heritage', subtitle: 'Unit 1 · History of MP' },
-    { title: 'MP Rivers, Forests & Wildlife', subtitle: 'Unit 3 · Geography of MP' },
-    { title: 'Fundamental Rights & DPSP', subtitle: 'Unit 6 · Indian Polity' },
-    { title: 'MP Panchayati Raj & Polity', subtitle: 'Unit 5 · MP Polity' },
-    { title: 'Freedom Struggle in MP', subtitle: 'Unit 1 & 2 · History' },
-    { title: 'Parliament & Union Executive', subtitle: 'Unit 6 · Polity' },
-    { title: 'Minerals, Irrigation & Energy', subtitle: 'Unit 3 · MP Geography' },
-    { title: 'Tribes, Dialects & Folk Culture', subtitle: 'Unit 1 · MP Culture' },
-    { title: 'Science, Space & Environment', subtitle: 'Unit 7 · Sci & Tech' },
-    { title: 'Constitutional & Statutory Bodies', subtitle: 'Unit 10 · Bodies' },
-    { title: 'ICT, AI & Cyber Security', subtitle: 'Unit 9 · ICT' },
-    { title: 'MP Economy & Welfare Schemes', subtitle: 'Unit 5 · Economy' },
-    { title: 'CSAT Reasoning & Numeracy', subtitle: 'Paper II · Aptitude' },
-    { title: 'Unit 1–10 Boss Revision', subtitle: 'Mega Revision Quest' },
-  ];
-
-  const totalDays = dayTopics.length;
+  const totalDays = DAY_PLANS.length; // 90 days
   const effectiveCurrent = Math.max(1, Math.min(totalDays, currentDay));
+  const defaultPhase: 1 | 2 | 3 =
+    effectiveCurrent <= 35 ? 1 : effectiveCurrent <= 70 ? 2 : 3;
 
-  const levels: LevelNode[] = dayTopics.map((item, idx) => {
-    const day = idx + 1;
-    let status: LevelNode['status'] = 'locked';
-    if (completedSet.has(day) || day < effectiveCurrent) {
-      status = 'completed';
-    } else if (day === effectiveCurrent) {
-      status = 'current';
-    }
-    return {
-      day,
-      title: item.title,
-      subtitle: item.subtitle,
-      status,
-      mastered: masteredSet.has(day),
-    };
-  });
+  const [selectedPhase, setSelectedPhase] = useState<1 | 2 | 3>(defaultPhase);
 
-  // Winding S-curve offsets (in px) safe on 320px+ mobile screens
-  const offsets = [0, -36, -52, -36, 0, 36, 52, 36];
+  const phaseMeta = {
+    1: {
+      label: 'Phase 1 (Days 1–35)',
+      title: 'Foundation & MP Core',
+      desc: 'Read → Add Notes → Topic MCQs (+3 / −1)',
+      gradient: 'from-[#10B981] to-[#059669]',
+    },
+    2: {
+      label: 'Phase 2 (Days 36–70)',
+      title: 'Complete Syllabus & Mastery',
+      desc: 'Geo, Science, Bodies, ICT, CA & CSAT',
+      gradient: 'from-[#7C3AED] to-[#6D28D9]',
+    },
+    3: {
+      label: 'Final 20 Days (71–90)',
+      title: 'MCQ Sprint & Weak-Topic Revision',
+      desc: 'High-Yield Drills, Full Mocks & SRS',
+      gradient: 'from-[#F97316] to-[#EA580C]',
+    },
+  }[selectedPhase];
+
+  const phaseDays = DAY_PLANS.filter((d) => d.phase === selectedPhase);
+  const offsets = [0, -34, -48, -34, 0, 34, 48, 34];
 
   return (
     <div className="space-y-4">
+      {/* Phase Tabs */}
+      <div className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-button)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1">
+        {([1, 2, 3] as const).map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => setSelectedPhase(p)}
+            className={cn(
+              'min-h-[40px] rounded-[var(--radius-input)] px-2 text-[11px] font-bold transition cursor-pointer',
+              selectedPhase === p
+                ? 'bg-[var(--color-accent)] text-white shadow-sm'
+                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+            )}
+          >
+            {p === 1 ? 'Days 1–35' : p === 2 ? 'Days 36–70' : 'Final 20d'}
+          </button>
+        ))}
+      </div>
+
       {/* Duolingo-style Unit Banner */}
-      <div className="rounded-[var(--radius-card)] bg-gradient-to-r from-[#10B981] to-[#059669] p-4 text-white shadow-[var(--shadow-raised)] flex items-center justify-between gap-3">
+      <div
+        className={cn(
+          'rounded-[var(--radius-card)] bg-gradient-to-r p-4 text-white shadow-[var(--shadow-raised)] flex items-center justify-between gap-3',
+          phaseMeta.gradient
+        )}
+      >
         <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-widest opacity-90">
-            Unit 1 · Foundation Arena
+            {phaseMeta.label}
           </p>
           <h3 className="font-display text-base font-extrabold truncate">
-            MPPSC Prelims 2027 Daily Path
+            {phaseMeta.title}
           </h3>
-          <p className="text-xs opacity-90">
-            Read → Add Notes → Topic MCQs (+3 / −1)
-          </p>
+          <p className="text-xs opacity-90 truncate">{phaseMeta.desc}</p>
         </div>
         <Link
           href={`/learn/${effectiveCurrent}`}
@@ -92,20 +99,18 @@ export function DailyQuestPath({
 
       {/* Winding Level Path */}
       <div className="relative flex flex-col items-center py-6 space-y-6 overflow-hidden">
-        {levels.map((node, idx) => {
+        {phaseDays.map((node, idx) => {
+          const isCompleted = completedSet.has(node.day) || node.day < effectiveCurrent;
+          const isCurrent = node.day === effectiveCurrent;
+          const isLocked = !isCompleted && !isCurrent;
+          const isMastered = masteredSet.has(node.day);
           const offset = offsets[idx % offsets.length];
-          const isCurrent = node.status === 'current';
-          const isCompleted = node.status === 'completed';
-          const isLocked = node.status === 'locked';
 
           const circleContent = (
             <div
-              className={cn(
-                'relative flex flex-col items-center group select-none'
-              )}
+              className="relative flex flex-col items-center group select-none"
               style={{ transform: `translateX(${offset}px)` }}
             >
-              {/* Floating START speech bubble on present day */}
               {isCurrent && (
                 <motion.div
                   animate={{ y: [0, -5, 0] }}
@@ -130,8 +135,8 @@ export function DailyQuestPath({
                     <Image
                       src="/images/empty-owl.svg"
                       alt="Panditji"
-                      width={54}
-                      height={48}
+                      width={52}
+                      height={46}
                     />
                   </motion.div>
                 )}
@@ -147,9 +152,13 @@ export function DailyQuestPath({
                   )}
                 >
                   {isCurrent ? (
-                    <Star className="h-8 w-8 fill-white" />
+                    node.isSprint ? (
+                      <Swords className="h-8 w-8" />
+                    ) : (
+                      <Star className="h-8 w-8 fill-white" />
+                    )
                   ) : isCompleted ? (
-                    node.mastered ? (
+                    isMastered ? (
                       <Crown className="h-7 w-7 fill-[#FBBF24] text-[#FBBF24]" />
                     ) : (
                       <Check className="h-7 w-7 stroke-[3]" />
@@ -160,7 +169,7 @@ export function DailyQuestPath({
                 </div>
               </div>
 
-              <div className="mt-1.5 text-center max-w-[150px]">
+              <div className="mt-1.5 text-center max-w-[160px]">
                 <p
                   className={cn(
                     'text-xs font-bold leading-tight',
@@ -182,7 +191,11 @@ export function DailyQuestPath({
 
           if (isLocked) {
             return (
-              <div key={node.day} className="cursor-not-allowed" title="Complete today's level first">
+              <div
+                key={node.day}
+                className="cursor-not-allowed"
+                title="Complete today's level first"
+              >
                 {circleContent}
               </div>
             );

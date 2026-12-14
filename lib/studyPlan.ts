@@ -1,95 +1,132 @@
 export interface DayPlanEntry {
   day: number;
+  phase: 1 | 2 | 3;
   title: string;
   subtitle: string;
   topicCodes: string[];
+  isSprint?: boolean;
 }
 
+const ORDERED_TOPICS: Array<{ code: string; title: string; subtitle: string }> = [
+  // Phase 1: Foundation & MP Core (Days 1–35)
+  { code: 'MPH_1_1', title: 'Major Dynasties of MP', subtitle: 'Unit 1 · MP History' },
+  { code: 'MPH_1_2', title: 'MP in Freedom Movement', subtitle: 'Unit 1 · MP History' },
+  { code: 'MPH_1_3', title: 'Arts & Sculpture of MP', subtitle: 'Unit 1 · MP Culture' },
+  { code: 'MPH_1_4', title: 'Tribes & Dialects of MP', subtitle: 'Unit 1 · MP Culture' },
+  { code: 'MPH_1_5', title: 'Folk Music, Arts & Literature', subtitle: 'Unit 1 · MP Culture' },
+  { code: 'MPH_1_6', title: 'Littérateurs of MP', subtitle: 'Unit 1 · MP Literature' },
+  { code: 'MPH_1_7', title: 'Religious & Tourist Places', subtitle: 'Unit 1 · MP Heritage' },
+  { code: 'MPH_1_8', title: 'Tribal Personalities of MP', subtitle: 'Unit 1 · MP Personalities' },
+  { code: 'MPG_3_1', title: 'Forests, Wildlife & Rivers of MP', subtitle: 'Unit 3 · MP Geography' },
+  { code: 'MPG_3_2', title: 'Climate of MP', subtitle: 'Unit 3 · MP Geography' },
+  { code: 'MPG_3_3', title: 'Minerals & Natural Resources', subtitle: 'Unit 3 · MP Geography' },
+  { code: 'MPG_3_4', title: 'Transport in MP', subtitle: 'Unit 3 · MP Geography' },
+  { code: 'MPG_3_5', title: 'Irrigation & Power Projects', subtitle: 'Unit 3 · MP Geography' },
+  { code: 'MPG_3_6', title: 'Agriculture & Agro-Industries', subtitle: 'Unit 3 · MP Geography' },
+  { code: 'MPE_5A_1', title: 'Governor, Assembly & HC of MP', subtitle: 'Unit 5 · MP Polity' },
+  { code: 'MPE_5A_2', title: 'Panchayati Raj & Urban Admin', subtitle: 'Unit 5 · MP Polity' },
+  { code: 'MPE_5B_1', title: 'Demography & Census of MP', subtitle: 'Unit 5 · MP Economy' },
+  { code: 'MPE_5B_2', title: 'Economic Development of MP', subtitle: 'Unit 5 · MP Economy' },
+  { code: 'MPE_5B_3', title: 'Major Industries of MP', subtitle: 'Unit 5 · MP Economy' },
+  { code: 'MPE_5B_4', title: 'SC/ST & Welfare Schemes of MP', subtitle: 'Unit 5 · MP Economy' },
+  { code: 'IPE_6_1', title: 'GoI Acts 1919 & 1935', subtitle: 'Unit 6 · Indian Polity' },
+  { code: 'IPE_6_2', title: 'Constituent Assembly & Making', subtitle: 'Unit 6 · Indian Polity' },
+  { code: 'IPE_6_3', title: 'Union Executive (Pres, PM, CoM)', subtitle: 'Unit 6 · Indian Polity' },
+  { code: 'IPE_6_4', title: 'Parliament of India', subtitle: 'Unit 6 · Indian Polity' },
+  { code: 'IPE_6_5', title: 'Fundamental Rights, Duties & DPSP', subtitle: 'Unit 6 · Indian Polity' },
+  { code: 'IPE_6_6', title: 'Constitutional Amendments', subtitle: 'Unit 6 · Indian Polity' },
+  { code: 'IPE_6_7', title: 'Supreme Court & Judiciary', subtitle: 'Unit 6 · Indian Polity' },
+  { code: 'IPE_6_8', title: 'Indian Economy Basics', subtitle: 'Unit 6 · Economy' },
+  { code: 'IPE_6_9', title: 'Industry & Foreign Trade', subtitle: 'Unit 6 · Economy' },
+  { code: 'IPE_6_10', title: 'RBI, SEBI & Financial Bodies', subtitle: 'Unit 6 · Economy' },
+  { code: 'INH_2_1', title: 'Ancient India (Harappan–10th c.)', subtitle: 'Unit 2 · Indian History' },
+  { code: 'INH_2_2', title: 'Medieval India (11th–18th c.)', subtitle: 'Unit 2 · Indian History' },
+  { code: 'INH_2_3', title: 'Socio-Religious Reform Movements', subtitle: 'Unit 2 · Indian History' },
+  { code: 'INH_2_4', title: 'Indian Independence Struggle', subtitle: 'Unit 2 · Indian History' },
+  { code: 'INH_2_5', title: 'Post-Independence Integration', subtitle: 'Unit 2 · Indian History' },
+
+  // Phase 2: Complete Syllabus & Deep Mastery (Days 36–70)
+  { code: 'IWG_4_1', title: 'Physical Geography', subtitle: 'Unit 4 · Geography' },
+  { code: 'IWG_4_2', title: 'Natural Resources (India & World)', subtitle: 'Unit 4 · Geography' },
+  { code: 'IWG_4_3', title: 'Social Geography & Demography', subtitle: 'Unit 4 · Geography' },
+  { code: 'IWG_4_4', title: 'Economic Geography', subtitle: 'Unit 4 · Geography' },
+  { code: 'IWG_4_5', title: 'Continents, Oceans & Rivers', subtitle: 'Unit 4 · World Geo' },
+  { code: 'IWG_4_6', title: 'Conventional & Non-Conv. Energy', subtitle: 'Unit 4 · Energy' },
+  { code: 'SCI_7_1', title: 'Physics Basics for Prelims', subtitle: 'Unit 7 · Science' },
+  { code: 'SCI_7_2', title: 'Chemistry Basics', subtitle: 'Unit 7 · Science' },
+  { code: 'SCI_7_3', title: 'Biology: Cell, Nutrition & Diseases', subtitle: 'Unit 7 · Science' },
+  { code: 'SCI_7_4', title: 'ISRO & Indian Space Tech', subtitle: 'Unit 7 · Space Tech' },
+  { code: 'SCI_7_5', title: 'Environment & Biodiversity', subtitle: 'Unit 7 · Environment' },
+  { code: 'SCI_7_6', title: 'Pollution & Disaster Management', subtitle: 'Unit 7 · Environment' },
+  { code: 'SCI_7_7', title: 'Health Policy, AYUSH & Vaccines', subtitle: 'Unit 7 · Health' },
+  { code: 'SCI_7_8', title: 'Biotech, AI, Robotics & Patents', subtitle: 'Unit 7 · Emerging Tech' },
+  { code: 'SCI_7_9', title: 'Energy Sources & Conservation', subtitle: 'Unit 7 · Energy' },
+  { code: 'CB_10_1', title: 'Election Commission (ECI & SEC)', subtitle: 'Unit 10 · Bodies' },
+  { code: 'CB_10_2', title: 'UPSC & MPPSC', subtitle: 'Unit 10 · Bodies' },
+  { code: 'CB_10_3', title: 'CAG, NITI Aayog & Finance Comm.', subtitle: 'Unit 10 · Bodies' },
+  { code: 'CB_10_4', title: 'NHRC, NCW, NCPCR, NCSC, NCST', subtitle: 'Unit 10 · Commissions' },
+  { code: 'CB_10_5', title: 'CVC, CIC, Lokpal & NGT', subtitle: 'Unit 10 · Statutory Bodies' },
+  { code: 'ICT_9_1', title: 'Electronics & ICT Basics', subtitle: 'Unit 9 · ICT' },
+  { code: 'ICT_9_2', title: 'Robotics, AI & Cyber Security', subtitle: 'Unit 9 · ICT' },
+  { code: 'ICT_9_3', title: 'E-Governance & Digital India', subtitle: 'Unit 9 · ICT' },
+  { code: 'ICT_9_4', title: 'Internet & Social Networking', subtitle: 'Unit 9 · ICT' },
+  { code: 'ICT_9_5', title: 'E-Commerce Platforms', subtitle: 'Unit 9 · ICT' },
+  { code: 'CA_8_1', title: 'Important Personalities & Places', subtitle: 'Unit 8 · Current Affairs' },
+  { code: 'CA_8_2', title: 'National & International Events', subtitle: 'Unit 8 · Current Affairs' },
+  { code: 'CA_8_3', title: 'MP Current Affairs Focus', subtitle: 'Unit 8 · MP CA' },
+  { code: 'CA_8_4', title: 'Sports Institutes & Awards', subtitle: 'Unit 8 · Sports' },
+  { code: 'APT_1', title: 'Comprehension Practice', subtitle: 'Paper II · CSAT' },
+  { code: 'APT_2', title: 'Logical Reasoning & Analytics', subtitle: 'Paper II · CSAT' },
+  { code: 'APT_3', title: 'Decision Making & Problem Solving', subtitle: 'Paper II · CSAT' },
+  { code: 'APT_4', title: 'General Mental Ability', subtitle: 'Paper II · CSAT' },
+  { code: 'APT_5', title: 'Basic Numeracy (Class X)', subtitle: 'Paper II · CSAT' },
+  { code: 'APT_6', title: 'Data Interpretation (Charts/Tables)', subtitle: 'Paper II · CSAT' },
+];
+
+const SPRINT_DAYS: Array<{ title: string; subtitle: string; topicCodes: string[] }> = [
+  { title: 'Weakest Topics Sprint #1', subtitle: 'Final 20 Days · MP History & Culture MCQs', topicCodes: ['MPH_1_1', 'MPH_1_4'] },
+  { title: 'Weakest Topics Sprint #2', subtitle: 'Final 20 Days · MP Geography & Rivers', topicCodes: ['MPG_3_1', 'MPG_3_5'] },
+  { title: 'Full Mock & Analysis #1', subtitle: 'Final 20 Days · Paper I + Error Review', topicCodes: ['IPE_6_5', 'MPE_5A_1'] },
+  { title: 'Polity Articles & Amendments', subtitle: 'Final 20 Days · High-Yield Revision', topicCodes: ['IPE_6_3', 'IPE_6_6'] },
+  { title: 'MP Schemes & Economy Drill', subtitle: 'Final 20 Days · MP Specific MCQs', topicCodes: ['MPE_5B_2', 'MPE_5B_4'] },
+  { title: 'Constitutional Bodies Rapid Fire', subtitle: 'Final 20 Days · Unit 10 Revision', topicCodes: ['CB_10_1', 'CB_10_3'] },
+  { title: 'Full Mock & Analysis #2', subtitle: 'Final 20 Days · Paper I & II Drill', topicCodes: ['SCI_7_4', 'SCI_7_5'] },
+  { title: 'Freedom Struggle & Tribes', subtitle: 'Final 20 Days · History & Culture', topicCodes: ['MPH_1_2', 'INH_2_4'] },
+  { title: 'ICT, AI & E-Governance MCQs', subtitle: 'Final 20 Days · Unit 9 Sprint', topicCodes: ['ICT_9_2', 'ICT_9_3'] },
+  { title: 'MP Current Affairs & Sports', subtitle: 'Final 20 Days · Unit 8 Revision', topicCodes: ['CA_8_3', 'CA_8_4'] },
+  { title: 'Full Mock & Analysis #3', subtitle: 'Final 20 Days · Error Notebook SRS', topicCodes: ['IWG_4_1', 'MPG_3_3'] },
+  { title: 'CSAT Numeracy & Reasoning', subtitle: 'Final 20 Days · Paper II Qualifying', topicCodes: ['APT_2', 'APT_5'] },
+  { title: 'Hindi Passage & Comprehension', subtitle: 'Final 20 Days · Paper II Hindi', topicCodes: ['HND_1', 'APT_1'] },
+  { title: 'Economy, RBI & Trade Drill', subtitle: 'Final 20 Days · Unit 6 Economy', topicCodes: ['IPE_6_8', 'IPE_6_10'] },
+  { title: 'Environment & Disaster MCQs', subtitle: 'Final 20 Days · Unit 7 Revision', topicCodes: ['SCI_7_5', 'SCI_7_6'] },
+  { title: 'Full Mock & Analysis #4', subtitle: 'Final 20 Days · Exam Simulation', topicCodes: ['MPH_1_3', 'MPE_5A_2'] },
+  { title: 'Statutory Commissions Revision', subtitle: 'Final 20 Days · Unit 10 Quick Check', topicCodes: ['CB_10_4', 'CB_10_5'] },
+  { title: 'MP Personalities & Folk Arts', subtitle: 'Final 20 Days · Unit 1 Final Polish', topicCodes: ['MPH_1_5', 'MPH_1_8'] },
+  { title: 'SRS Weakest Cards Marathon', subtitle: 'Final 20 Days · Zero-Error Polish', topicCodes: ['IPE_6_4', 'CA_8_2'] },
+  { title: 'Final Prelims Ready Boss Day', subtitle: 'Final 20 Days · Calm & Confident!', topicCodes: ['MPH_1_1', 'IPE_6_5'] },
+];
+
 export const DAY_PLANS: DayPlanEntry[] = [
-  {
-    day: 1,
-    title: 'MP Dynasties & Heritage',
-    subtitle: 'Unit 1 · History & Culture of MP',
-    topicCodes: ['MPH_1_1', 'MPH_1_2', 'MPH_1_3', 'MPH_1_4'],
-  },
-  {
-    day: 2,
-    title: 'MP Rivers, Forests & Wildlife',
-    subtitle: 'Unit 3 · Geography of MP',
-    topicCodes: ['MPG_3_1', 'MPG_3_2', 'MPG_3_3', 'MPG_3_5'],
-  },
-  {
-    day: 3,
-    title: 'Fundamental Rights & Constitution',
-    subtitle: 'Unit 6 · Indian Polity',
-    topicCodes: ['IPE_6_1', 'IPE_6_2', 'IPE_6_5', 'IPE_6_6'],
-  },
-  {
-    day: 4,
-    title: 'MP Polity & Panchayati Raj',
-    subtitle: 'Unit 5 · MP Constitutional System',
-    topicCodes: ['MPE_5A_1', 'MPE_5A_2', 'MPE_5B_1', 'MPE_5B_4'],
-  },
-  {
-    day: 5,
-    title: 'Indian Freedom Struggle',
-    subtitle: 'Unit 2 · History of India',
-    topicCodes: ['INH_2_1', 'INH_2_2', 'INH_2_3', 'INH_2_4'],
-  },
-  {
-    day: 6,
-    title: 'Parliament & Union Executive',
-    subtitle: 'Unit 6 · Governance & Economy',
-    topicCodes: ['IPE_6_3', 'IPE_6_4', 'IPE_6_7', 'IPE_6_8'],
-  },
-  {
-    day: 7,
-    title: 'MP Folk Culture & Literature',
-    subtitle: 'Unit 1 · Culture & Personalities',
-    topicCodes: ['MPH_1_5', 'MPH_1_6', 'MPH_1_7', 'MPH_1_8'],
-  },
-  {
-    day: 8,
-    title: 'World & Indian Geography',
-    subtitle: 'Unit 4 · Physical & Resources',
-    topicCodes: ['IWG_4_1', 'IWG_4_2', 'IWG_4_3', 'IWG_4_6'],
-  },
-  {
-    day: 9,
-    title: 'Science, Space & Environment',
-    subtitle: 'Unit 7 · Science & Technology',
-    topicCodes: ['SCI_7_1', 'SCI_7_3', 'SCI_7_4', 'SCI_7_5'],
-  },
-  {
-    day: 10,
-    title: 'Constitutional & Statutory Bodies',
-    subtitle: 'Unit 10 · National & MP Bodies',
-    topicCodes: ['CB_10_1', 'CB_10_2', 'CB_10_3', 'CB_10_4'],
-  },
-  {
-    day: 11,
-    title: 'ICT, AI & Cyber Security',
-    subtitle: 'Unit 9 · Information Tech',
-    topicCodes: ['ICT_9_1', 'ICT_9_2', 'ICT_9_3', 'ICT_9_5'],
-  },
-  {
-    day: 12,
-    title: 'MP Economy & Current Affairs',
-    subtitle: 'Unit 5 & 8 · Economy & CA',
-    topicCodes: ['MPE_5B_2', 'MPE_5B_3', 'CA_8_1', 'CA_8_3'],
-  },
-  {
-    day: 13,
-    title: 'CSAT Reasoning & Numeracy',
-    subtitle: 'Paper II · General Aptitude',
-    topicCodes: ['APT_1', 'APT_2', 'APT_4', 'APT_5'],
-  },
-  {
-    day: 14,
-    title: 'Hindi Comprehension & Revision',
-    subtitle: 'Paper II · Mega Revision',
-    topicCodes: ['HND_1', 'APT_3', 'APT_6', 'CB_10_5'],
-  },
+  ...ORDERED_TOPICS.map((t, idx) => {
+    const day = idx + 1;
+    // Day 70 includes HND_1 as well so all 71 topics are covered by Day 70
+    const codes = day === 70 ? [t.code, 'HND_1'] : [t.code];
+    return {
+      day,
+      phase: (day <= 35 ? 1 : 2) as 1 | 2,
+      title: t.title,
+      subtitle: t.subtitle,
+      topicCodes: codes,
+    };
+  }),
+  ...SPRINT_DAYS.map((s, idx) => ({
+    day: 71 + idx,
+    phase: 3 as const,
+    title: s.title,
+    subtitle: s.subtitle,
+    topicCodes: s.topicCodes,
+    isSprint: true,
+  })),
 ];
 
 export interface CuratedTopicStudy {
@@ -126,7 +163,7 @@ export const CURATED_TOPIC_STUDY: Record<string, CuratedTopicStudy> = {
       { title: 'Major Dynasties of MP — MPPSC Unit 1 Revision', youtubeId: 'M7lc1UVf-VE', query: 'Major dynasties of Madhya Pradesh MPPSC Unit 1' },
     ],
     pdfs: [
-      { title: 'MPPSC Unit 1 Syllabus & History Reference (Wikipedia PDF)', url: 'https://en.wikipedia.org/api/rest_v1/page/pdf/History_of_Madhya_Pradesh' },
+      { title: 'MPPSC Unit 1 History Reference (Wikipedia PDF)', url: 'https://en.wikipedia.org/api/rest_v1/page/pdf/History_of_Madhya_Pradesh' },
     ],
   },
   MPH_1_2: {
