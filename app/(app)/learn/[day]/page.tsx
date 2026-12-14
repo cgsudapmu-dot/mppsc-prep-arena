@@ -34,6 +34,7 @@ import { MCQCard } from '@/components/mcqs/MCQCard';
 import { Dialog, DialogTitle } from '@/components/ui/dialog';
 import { StudyContentRenderer } from '@/components/study/StudyContentRenderer';
 import { ConfettiBurst } from '@/components/gamification/ConfettiBurst';
+import { DailyCurrentAffairsCard } from '@/components/study/DailyCurrentAffairsCard';
 import { createClient } from '@/lib/supabase/client';
 import { useXp } from '@/hooks/useXp';
 import { useStreak } from '@/hooks/useStreak';
@@ -672,6 +673,9 @@ export default function LearnDayPage() {
               })}
             </div>
           )}
+
+          {/* Separate Daily Current Affairs Section */}
+          <DailyCurrentAffairsCard />
         </div>
       )}
 

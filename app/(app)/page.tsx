@@ -10,6 +10,7 @@ import { StreakFlame } from '@/components/gamification/StreakFlame';
 import { DailyQuestCard } from '@/components/gamification/DailyQuestCard';
 import { LeaderboardRow } from '@/components/gamification/LeaderboardRow';
 import { DashboardPathClient } from '@/components/gamification/DashboardPathClient';
+import { DailyCurrentAffairsCard } from '@/components/study/DailyCurrentAffairsCard';
 import { createClient } from '@/lib/supabase/server';
 import { DAY_PLANS } from '@/lib/studyPlan';
 import { daysUntilExam } from '@/lib/utils';
@@ -283,7 +284,10 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      {/* 4. Daily Quests */}
+      {/* 4. Separate Daily Current Affairs Section */}
+      <DailyCurrentAffairsCard />
+
+      {/* 5. Daily Quests */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
