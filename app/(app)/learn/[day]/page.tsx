@@ -14,6 +14,7 @@ import {
   FileText,
   Flame,
   Loader2,
+  Maximize2,
   Mic,
   MicOff,
   NotebookPen,
@@ -96,6 +97,9 @@ export default function LearnDayPage() {
 
   // In-app Video / PDF modal & attach state
   const [activeVideo, setActiveVideo] = useState<StudyVideo | null>(null);
+  const [resolvedVideos, setResolvedVideos] = useState<Array<{ videoId: string; title: string }>>([]);
+  const [resolvingVideo, setResolvingVideo] = useState(false);
+  const videoWrapperRef = useRef<HTMLDivElement | null>(null);
   const [activePdf, setActivePdf] = useState<StudyPdf | null>(null);
   const [attachTitle, setAttachTitle] = useState('');
   const [attachUrl, setAttachUrl] = useState('');
@@ -602,6 +606,50 @@ export default function LearnDayPage() {
   const stepProgress =
     step === 'list' ? 10 : step === 'read' ? 35 : step === 'notes' ? 60 : step === 'mcq' ? 85 : 100;
 
+  // Resolve topic-relevant YouTube lectures when a video without an ID is opened
+  useEffect(() => {
+    if (!activeVideo) {
+      setResolvedVideos([]);
+      setResolvingVideo(false);
+      return;
+    }
+    if (activeVideo.youtubeId) return;
+
+    let cancelled = false;
+    setResolvingVideo(true);
+    const q = activeVideo.query || activeVideo.title;
+    fetch(`/api/study/youtube?q=${encodeURIComponent(q)}`)
+      .then((r) => r.json())
+      .then((data: { videos?: Array<{ videoId: string; title: string }> }) => {
+        if (cancelled) return;
+        const list = Array.isArray(data.videos) ? data.videos : [];
+        setResolvedVideos(list);
+        if (list.length > 0) {
+          setActiveVideo((prev) =>
+            prev && !prev.youtubeId ? { ...prev, youtubeId: list[0].videoId } : prev
+          );
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setResolvingVideo(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeVideo]);
+
+  function handleVideoFullscreen() {
+    const el = videoWrapperRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      el.requestFullscreen?.().catch(() => {});
+    }
+  }
+
   return (
     <div className="space-y-4 w-full min-w-0">
       {/* Top Game Progress Header */}
@@ -1037,37 +1085,81 @@ export default function LearnDayPage() {
         </Card>
       )}
 
-      {/* In-App YouTube Player Modal */}
-      <Dialog open={activeVideo !== null} onOpenChange={(o) => !o && setActiveVideo(null)}>
+      {/* In-App YouTube Player Modal (Large Theater + Fullscreen) */}
+      <Dialog
+        open={activeVideo !== null}
+        onOpenChange={(o) => !o && setActiveVideo(null)}
+        className="max-w-5xl w-[96vw] p-3 sm:p-5"
+      >
         {activeVideo && (
           <div className="space-y-3">
-            <DialogTitle>{activeVideo.title}</DialogTitle>
-            {activeVideo.youtubeId ? (
-              <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
+            <DialogTitle className="truncate">{activeVideo.title}</DialogTitle>
+            {resolvingVideo && !activeVideo.youtubeId ? (
+              <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg bg-black/90 text-xs text-white/80">
+                <Loader2 className="h-6 w-6 animate-spin text-[var(--color-accent)]" />
+                <span>Finding best MPPSC lecture on YouTube...</span>
+              </div>
+            ) : activeVideo.youtubeId ? (
+              <div
+                ref={videoWrapperRef}
+                className="relative aspect-video w-full overflow-hidden rounded-lg bg-black"
+              >
                 <iframe
                   className="h-full w-full"
-                  src={`https://www.youtube.com/embed/${activeVideo.youtubeId}`}
+                  src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0`}
                   title={activeVideo.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
                 />
               </div>
             ) : (
               <p className="text-xs text-[var(--color-text-secondary)]">
-                Search YouTube lectures for this topic:
+                Could not auto-load embed. Open YouTube directly for lectures on this topic:
               </p>
             )}
-            <a
-              href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                activeVideo.query || activeVideo.title
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] hover:underline"
-            >
-              <span>Open more lectures on YouTube</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+
+            {resolvedVideos.length > 1 && (
+              <div className="flex flex-wrap gap-1.5">
+                {resolvedVideos.slice(0, 4).map((rv, idx) => (
+                  <button
+                    key={rv.videoId}
+                    type="button"
+                    onClick={() =>
+                      setActiveVideo((prev) =>
+                        prev ? { ...prev, youtubeId: rv.videoId, title: rv.title } : prev
+                      )
+                    }
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                      activeVideo.youtubeId === rv.videoId
+                        ? 'bg-[var(--color-accent)] text-white'
+                        : 'bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+                    }`}
+                  >
+                    Lecture {idx + 1}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <a
+                href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                  activeVideo.query || activeVideo.title
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] hover:underline"
+              >
+                <span>Open more lectures on YouTube</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              {activeVideo.youtubeId && (
+                <Button type="button" size="sm" variant="secondary" onClick={handleVideoFullscreen}>
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  <span>Fullscreen</span>
+                </Button>
+              )}
+            </div>
           </div>
         )}
       </Dialog>

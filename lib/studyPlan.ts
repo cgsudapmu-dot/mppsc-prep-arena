@@ -160,7 +160,7 @@ export const CURATED_TOPIC_STUDY: Record<string, CuratedTopicStudy> = {
 - **गोंड वंश (गढ़ा-मंडला)**: **रानी दुर्गावती** ने 1564 में अकबर के सेनापति आसफ खान से वीरतापूर्वक युद्ध किया।
 - **होल्कर एवं सिंधिया**: **देवी अहिल्याबाई होल्कर** (महेश्वर राजधानी) व ग्वालियर के **सिंधिया** शासक।`,
     videos: [
-      { title: 'Major Dynasties of MP — MPPSC Unit 1 Revision', youtubeId: 'M7lc1UVf-VE', query: 'Major dynasties of Madhya Pradesh MPPSC Unit 1' },
+      { title: 'Major Dynasties of MP — MPPSC Unit 1 Revision', youtubeId: '', query: 'Major dynasties of Madhya Pradesh MPPSC Unit 1' },
     ],
     pdfs: [
       { title: 'MPPSC Unit 1 History Reference (Wikipedia PDF)', url: 'https://en.wikipedia.org/api/rest_v1/page/pdf/History_of_Madhya_Pradesh' },
@@ -184,7 +184,7 @@ export const CURATED_TOPIC_STUDY: Record<string, CuratedTopicStudy> = {
 - **चरण पादुका कांड (14 जन 1931)**: छतरपुर — **"मध्य प्रदेश का जलियाँवाला बाग"**।
 - **त्रिपुरी अधिवेशन (1939)**: जबलपुर — सुभाष चंद्र बोस अध्यक्ष बने।`,
     videos: [
-      { title: 'MP in Freedom Struggle — 1857 to 1947', youtubeId: 'M7lc1UVf-VE', query: 'Contribution of Madhya Pradesh in Freedom Movement MPPSC' },
+      { title: 'MP in Freedom Struggle — 1857 to 1947', youtubeId: '', query: 'Contribution of Madhya Pradesh in Freedom Movement MPPSC' },
     ],
     pdfs: [
       { title: 'Charan Paduka & MP Freedom Movement PDF', url: 'https://en.wikipedia.org/api/rest_v1/page/pdf/Indian_independence_movement' },
@@ -212,7 +212,7 @@ export const CURATED_TOPIC_STUDY: Record<string, CuratedTopicStudy> = {
 - **बाग की गुफाएँ (धार)**: बाघिनी नदी किनारे बौद्ध भित्ति चित्र।
 - **मांडू (धार)**: जहाज महल, हिंडोला महल, होशंग शाह का मकबरा।`,
     videos: [
-      { title: 'Architecture & UNESCO Sites of MP', youtubeId: 'M7lc1UVf-VE', query: 'Art and Architecture of Madhya Pradesh MPPSC' },
+      { title: 'Architecture & UNESCO Sites of MP', youtubeId: '', query: 'Art and Architecture of Madhya Pradesh MPPSC' },
     ],
     pdfs: [
       { title: 'Khajuraho & Sanchi Heritage PDF', url: 'https://en.wikipedia.org/api/rest_v1/page/pdf/Khajuraho_Group_of_Monuments' },
@@ -239,7 +239,7 @@ export const CURATED_TOPIC_STUDY: Record<string, CuratedTopicStudy> = {
 - **विशेष पिछड़ी जनजातियाँ (PVTG — 3)**: **बैगा** (मंडला/डिंडोरी, बेवार कृषि), **सहरिया** (श्योपुर/शिवपुरी), **भारिया** (पातालकोट, छिंदवाड़ा)।
 - **प्रमुख बोलियाँ**: **बुंदेली**, **बघेली**, **मालवी**, **निमाड़ी**।`,
     videos: [
-      { title: 'Tribes & PVTGs of MP — Complete MPPSC Notes', youtubeId: 'M7lc1UVf-VE', query: 'Tribes of Madhya Pradesh Bhil Gond Baiga MPPSC' },
+      { title: 'Tribes & PVTGs of MP — Complete MPPSC Notes', youtubeId: '', query: 'Tribes of Madhya Pradesh Bhil Gond Baiga MPPSC' },
     ],
     pdfs: [
       { title: 'Tribes of Madhya Pradesh Reference PDF', url: 'https://en.wikipedia.org/api/rest_v1/page/pdf/Bhil_people' },
