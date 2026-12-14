@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import { ArrowRight, Calendar, PlayCircle, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { ArrowRight, PlayCircle, RotateCcw, Trophy } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -199,43 +199,36 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-5">
-      {/* 1. Vibrant Hero Greeting + Streak & XP Card */}
-      <Card className="relative overflow-hidden border-[var(--color-accent)]/30 bg-gradient-to-br from-[var(--color-accent)]/15 via-[var(--color-surface)] to-[var(--color-accent-secondary)]/15 shadow-[var(--shadow-raised)]">
-        <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[var(--color-accent)]/20 blur-2xl" />
-        <CardContent className="relative p-4 sm:p-5 space-y-3.5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <div className="inline-flex items-center gap-1 rounded-full bg-[var(--color-accent)]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-accent)]">
-                <Sparkles className="h-3 w-3" />
-                <span>{daysLeft} days to Prelims 2027</span>
+      {/* 1. Sleek Compact Hero Greeting + Streak & Continue */}
+      <Card className="relative overflow-hidden border-[var(--color-accent)]/30 bg-gradient-to-br from-[var(--color-accent)]/12 via-[var(--color-surface)] to-[var(--color-accent-secondary)]/12 shadow-[var(--shadow-card)]">
+        <CardContent className="relative p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Image
+                src="/images/empty-owl.svg"
+                alt="Panditji"
+                width={36}
+                height={32}
+                className="shrink-0"
+              />
+              <div className="min-w-0">
+                <h2 className="font-display text-sm font-extrabold tracking-tight truncate">
+                  Hi, <span className="font-luxury italic text-base text-[var(--color-accent)]">{profile.name}</span>
+                  <span className="ml-2 text-[11px] font-medium text-[var(--color-text-muted)]">
+                    · {daysLeft}d left
+                  </span>
+                </h2>
+                <div className="flex items-center gap-2.5 text-[11px] text-[var(--color-text-secondary)]">
+                  <span className="inline-flex items-center gap-1 font-semibold">
+                    <StreakFlame streak={profile.streak} size="sm" /> day streak
+                  </span>
+                  <span>· ❄️ {profile.frozen_streaks}</span>
+                </div>
               </div>
-              <h2 className="font-display text-lg font-extrabold tracking-tight truncate">
-                Welcome back, <span className="font-luxury italic text-xl text-[var(--color-accent)]">{profile.name}</span>
-              </h2>
             </div>
-            <Image
-              src="/images/empty-owl.svg"
-              alt="Panditji"
-              width={56}
-              height={48}
-              className="shrink-0 drop-shadow-sm"
-            />
-          </div>
 
-          <div className="flex items-center justify-between rounded-[var(--radius-input)] bg-[var(--color-surface)]/80 px-3 py-2.5 backdrop-blur-sm border border-[var(--color-border)]/60">
-            <div className="flex items-center gap-3">
-              <StreakFlame streak={profile.streak} size="lg" />
-              <div>
-                <p className="text-xs font-semibold text-[var(--color-text-primary)]">
-                  {profile.streak} day streak · ❄️ {profile.frozen_streaks} freezes
-                </p>
-                <p className="text-[11px] text-[var(--color-text-muted)] flex items-center gap-1">
-                  <Calendar className="h-3 w-3" /> +2 freezes every 15 days
-                </p>
-              </div>
-            </div>
-            <Link href="/progress/errors">
-              <Badge variant="warning" className="gap-1 cursor-pointer">
+            <Link href="/progress/errors" className="shrink-0">
+              <Badge variant="warning" className="gap-1 cursor-pointer text-[11px]">
                 <RotateCcw className="h-3 w-3" /> {srsDueCount} SRS
               </Badge>
             </Link>
@@ -243,14 +236,13 @@ export default async function DashboardPage() {
 
           <XPBar xp={profile.xp} />
 
-          {/* Continue Where You Left Off — Top Quick-Access Button */}
-          <Link href={continueHref} className="block pt-0.5">
-            <Button className="w-full justify-between" size="sm">
-              <span className="flex items-center gap-2 truncate">
-                <PlayCircle className="h-4 w-4 shrink-0" />
+          <Link href={continueHref} className="block">
+            <Button className="w-full justify-between h-9 min-h-[36px] text-xs" size="sm">
+              <span className="flex items-center gap-1.5 truncate">
+                <PlayCircle className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{continueLabel}</span>
               </span>
-              <ArrowRight className="h-4 w-4 shrink-0" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </Button>
           </Link>
         </CardContent>
