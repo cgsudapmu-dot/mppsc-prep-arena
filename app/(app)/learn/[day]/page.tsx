@@ -210,7 +210,7 @@ export default function LearnDayPage() {
           for (const code of nextPlan.topicCodes) {
             const t = byCode.get(code);
             if (!t) continue;
-            const cKey = `mppsc_topic_cache_${t.code}_${lang}`;
+            const cKey = `mppsc_topic_cache_v2_${t.code}_${lang}`;
             const existing = await get<CachedTopicPayload>(cKey).catch(() => undefined);
             if (!existing || Date.now() - existing.cachedAt >= FIVE_DAYS_MS) {
               fetch('/api/study/topic-content', {
@@ -256,7 +256,7 @@ export default function LearnDayPage() {
     setNetScore(0);
     setStep('read');
 
-    const cacheKey = `mppsc_topic_cache_${topic.code}_${lang}`;
+    const cacheKey = `mppsc_topic_cache_v2_${topic.code}_${lang}`;
     const cached = await get<CachedTopicPayload>(cacheKey).catch(() => undefined);
     if (cached && Date.now() - cached.cachedAt < FIVE_DAYS_MS) {
       setStudyContent(cached.content);
