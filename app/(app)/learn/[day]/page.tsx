@@ -1071,27 +1071,38 @@ export default function LearnDayPage() {
         )}
       </Dialog>
 
-      {/* In-App PDF Viewer Modal */}
-      <Dialog open={activePdf !== null} onOpenChange={(o) => !o && setActivePdf(null)}>
+      {/* In-App PDF Viewer Modal (Inline Preview, Larger Reader Box) */}
+      <Dialog
+        open={activePdf !== null}
+        onOpenChange={(o) => !o && setActivePdf(null)}
+        className="max-w-4xl w-[95vw]"
+      >
         {activePdf && (
           <div className="space-y-3">
-            <DialogTitle>{activePdf.title}</DialogTitle>
-            <div className="h-72 w-full overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)]">
+            <DialogTitle className="truncate">{activePdf.title}</DialogTitle>
+            <div className="h-[68vh] sm:h-[75vh] w-full overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)]">
               <iframe
-                src={activePdf.url}
+                src={`/api/study/pdf-proxy?url=${encodeURIComponent(activePdf.url)}`}
                 title={activePdf.title}
                 className="h-full w-full"
               />
             </div>
-            <a
-              href={activePdf.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] hover:underline"
-            >
-              <span>Download / Open PDF in full tab</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] text-[var(--color-text-muted)]">
+                Reading inline — download only if needed
+              </span>
+              <a
+                href={activePdf.url}
+                download
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button size="sm" variant="secondary">
+                  <span>Download PDF</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </Button>
+              </a>
+            </div>
           </div>
         )}
       </Dialog>
