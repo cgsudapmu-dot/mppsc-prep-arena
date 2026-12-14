@@ -97,7 +97,10 @@ export async function POST(req: Request) {
           ? existing?.study_notes_hi || existing?.study_notes_en
           : existing?.study_notes_en;
 
-      if (cachedNote && cachedNote.trim().length > 40) {
+      const isPlaceholder =
+        cachedNote?.includes('Master core concepts, constitutional/historical timelines') ?? false;
+
+      if (cachedNote && cachedNote.trim().length > 40 && !isPlaceholder) {
         return NextResponse.json({
           content: cachedNote,
           images: existing?.images_json ?? [],

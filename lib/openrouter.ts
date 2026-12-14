@@ -1,9 +1,9 @@
 export const MODELS = {
-  fast: 'google/gemini-flash-1.5',
-  cheap: 'meta-llama/llama-3.2-3b-instruct',
-  smart: 'anthropic/claude-3.5-haiku',
-  search: 'perplexity/llama-3.1-sonar-small-128k-online',
-  vision: 'google/gemini-flash-1.5',
+  fast: 'google/gemini-2.5-flash-lite',
+  cheap: 'meta-llama/llama-3.3-70b-instruct',
+  smart: 'openai/gpt-4o-mini',
+  search: 'perplexity/sonar',
+  vision: 'google/gemini-2.5-flash-lite',
 } as const;
 
 export type ModelKey = keyof typeof MODELS;

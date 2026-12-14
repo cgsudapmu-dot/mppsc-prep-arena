@@ -168,6 +168,44 @@ export default function LearnDayPage() {
             .eq('studied', true);
           if (prog) setStudiedIds(new Set(prog.map((p) => p.topic_id)));
         }
+
+        // Advance pre-cache for next 2 days (5-day offline cache)
+        const upcomingDays = [day + 1, day + 2];
+        for (const nextDay of upcomingDays) {
+          const nextPlan = DAY_PLANS[(nextDay - 1) % DAY_PLANS.length];
+          for (const code of nextPlan.topicCodes) {
+            const t = byCode.get(code);
+            if (!t) continue;
+            const cKey = `mppsc_topic_cache_${t.code}_${lang}`;
+            const existing = await get<CachedTopicPayload>(cKey).catch(() => undefined);
+            if (!existing || Date.now() - existing.cachedAt >= FIVE_DAYS_MS) {
+              fetch('/api/study/topic-content', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  topicId: t.id,
+                  topicCode: t.code,
+                  topicName: lang === 'hi' ? t.name_hi : t.name_en,
+                  subjectName: t.subject?.name_en,
+                  lang,
+                }),
+              })
+                .then((r) => r.json())
+                .then((d) => {
+                  if (d.content) {
+                    set(cKey, {
+                      content: d.content,
+                      images: d.images ?? [],
+                      videos: d.videos ?? [],
+                      pdfs: d.pdfs ?? [],
+                      cachedAt: Date.now(),
+                    });
+                  }
+                })
+                .catch(() => {});
+            }
+          }
+        }
       } finally {
         setLoadingList(false);
       }
