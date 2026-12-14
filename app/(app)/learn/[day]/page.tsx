@@ -848,33 +848,86 @@ export default function LearnDayPage() {
                       </Button>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {videos.map((v, idx) => (
-                        <Button
-                          key={idx}
+                        <button
+                          key={`vid-${idx}`}
                           type="button"
-                          size="sm"
-                          variant="secondary"
                           onClick={() => setActiveVideo(v)}
+                          className="group flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)]/60 text-left transition hover:border-[var(--color-accent)]/60 hover:shadow-md"
                         >
-                          <PlayCircle className="h-4 w-4 text-[var(--color-danger)]" />
-                          <span className="truncate max-w-[180px]">{v.title}</span>
-                        </Button>
+                          <div className="relative aspect-video w-full overflow-hidden bg-black/80">
+                            {v.youtubeId && v.youtubeId !== 'M7lc1UVf-VE' ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={`https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`}
+                                alt={v.title}
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-500/20 to-violet-500/20">
+                                <PlayCircle className="h-9 w-9 text-[var(--color-danger)]" />
+                              </div>
+                            )}
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/25 transition group-hover:bg-black/10">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white shadow-lg backdrop-blur-sm transition-transform group-hover:scale-110">
+                                <PlayCircle className="h-6 w-6 text-rose-400" />
+                              </div>
+                            </div>
+                            <span className="absolute left-2 top-2 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-bold text-white">
+                              YouTube
+                            </span>
+                            <span className="absolute right-2 top-2 rounded-full bg-emerald-500/90 px-2 py-0.5 text-[10px] font-bold text-white">
+                              +{isRevision ? 5 : 10} XP
+                            </span>
+                          </div>
+                          <div className="p-2.5">
+                            <p className="line-clamp-2 text-xs font-semibold leading-snug text-[var(--color-text-primary)]">
+                              {v.title}
+                            </p>
+                          </div>
+                        </button>
                       ))}
 
-                      {pdfs.map((p, idx) => (
-                        <Button
-                          key={idx}
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => setActivePdf(p)}
-                        >
-                          <FileText className="h-4 w-4 text-[var(--color-accent)]" />
-                          <span className="truncate max-w-[180px]">{p.title}</span>
-                        </Button>
-                      ))}
+                      {pdfs.map((p, idx) => {
+                        const coverImg = images[idx]?.url || images[0]?.url;
+                        return (
+                          <button
+                            key={`pdf-${idx}`}
+                            type="button"
+                            onClick={() => setActivePdf(p)}
+                            className="group flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)]/60 text-left transition hover:border-[var(--color-accent)]/60 hover:shadow-md"
+                          >
+                            <div className="relative flex h-24 w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[var(--color-accent)]/15 via-[var(--color-surface-2)] to-cyan-500/15">
+                              {coverImg && (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={coverImg}
+                                  alt={p.title}
+                                  className="absolute inset-0 h-full w-full object-cover opacity-20 blur-[1px] transition group-hover:opacity-30"
+                                />
+                              )}
+                              <div className="relative flex flex-col items-center gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]/90 px-3.5 py-2 shadow-sm backdrop-blur-sm transition-transform group-hover:scale-105">
+                                <FileText className="h-5 w-5 text-[var(--color-accent)]" />
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-accent)]">
+                                  PDF Document
+                                </span>
+                              </div>
+                              <span className="absolute right-2 top-2 rounded-full bg-[var(--color-surface)]/90 px-2 py-0.5 text-[10px] font-semibold text-[var(--color-text-secondary)]">
+                                Read Inline
+                              </span>
+                            </div>
+                            <div className="p-2.5">
+                              <p className="line-clamp-2 text-xs font-semibold leading-snug text-[var(--color-text-primary)]">
+                                {p.title}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
 
+                    <div className="pt-1">
                       <a
                         href={`https://www.google.com/search?q=${encodeURIComponent(
                           `${activeTopic.name_en} MPPSC notes filetype:pdf`
@@ -882,9 +935,9 @@ export default function LearnDayPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <Button type="button" size="sm" variant="outline">
+                        <Button type="button" size="sm" variant="outline" className="w-full sm:w-auto">
                           <Search className="h-3.5 w-3.5" />
-                          <span>Search Topic PDFs</span>
+                          <span>Search More Topic PDFs on Google</span>
                         </Button>
                       </a>
                     </div>
