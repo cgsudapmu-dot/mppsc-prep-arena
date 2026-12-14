@@ -43,8 +43,10 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const lang = searchParams.get('lang') === 'hi' ? 'hi' : 'en';
     const mode = searchParams.get('mode') === 'monthly' ? 'monthly' : 'daily';
-    const today = new Date().toISOString().split('T')[0];
-    const dateParam = searchParams.get('date') || today;
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const defaultYesterday = d.toISOString().split('T')[0];
+    const dateParam = searchParams.get('date') || defaultYesterday;
     const monthKey = (searchParams.get('month') || dateParam.slice(0, 7));
 
     const service =

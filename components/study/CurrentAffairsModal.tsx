@@ -23,7 +23,11 @@ export function CurrentAffairsModal({
 }) {
   const { lang } = useUIStore();
   const [tab, setTab] = useState<'daily' | 'monthly'>('daily');
-  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.toISOString().split('T')[0];
+  });
   const [dailySummary, setDailySummary] = useState('');
   const [monthlyItems, setMonthlyItems] = useState<MonthlyItem[]>([]);
   const [loading, setLoading] = useState(false);

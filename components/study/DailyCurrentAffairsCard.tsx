@@ -17,6 +17,12 @@ interface CAState {
   sources: Array<{ title: string; link: string }>;
 }
 
+function getYesterdayDate(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().split('T')[0];
+}
+
 export function DailyCurrentAffairsCard() {
   const { lang } = useUIStore();
   const { awardXp } = useXp();
@@ -25,8 +31,8 @@ export function DailyCurrentAffairsCard() {
   const [readDone, setReadDone] = useState(false);
 
   const loadCA = async (force = false) => {
-    const today = new Date().toISOString().split('T')[0];
-    const cacheKey = `mppsc_ca_${today}_${lang}`;
+    const targetDate = getYesterdayDate();
+    const cacheKey = `mppsc_ca_${targetDate}_${lang}`;
     if (!force && typeof window !== 'undefined') {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
@@ -38,7 +44,7 @@ export function DailyCurrentAffairsCard() {
 
     setLoading(true);
     try {
-      const res = await fetch(`/api/study/current-affairs?lang=${lang}`);
+      const res = await fetch(`/api/study/current-affairs?lang=${lang}&date=${targetDate}`);
       const json = (await res.json()) as CAState;
       if (json.summary) {
         setData(json);
