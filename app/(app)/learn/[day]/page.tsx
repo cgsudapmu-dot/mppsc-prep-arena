@@ -118,6 +118,7 @@ export default function LearnDayPage() {
   // Completion modal
   const [streakPopupOpen, setStreakPopupOpen] = useState(false);
   const [confettiActive, setConfettiActive] = useState(false);
+  const [doneUnits, setDoneUnits] = useState<string[]>([]);
   const [earnedSummary, setEarnedSummary] = useState({
     baseXp: 0,
     masteryBonus: 0,
@@ -129,6 +130,32 @@ export default function LearnDayPage() {
   const dayPlan = DAY_PLANS[(day - 1) % DAY_PLANS.length];
   const currentStreakDay = Math.max(1, (profile?.streak ?? 0) + 1);
   const isRevision = day < currentStreakDay;
+
+  const markUnitDone = (unit: 'read' | 'notes' | 'mcq') => {
+    setDoneUnits((prev) => {
+      const next = prev.includes(unit) ? prev : [...prev, unit];
+      if (user) {
+        const map = JSON.parse(
+          localStorage.getItem(`mppsc_day_units_${user.id}`) || '{}'
+        ) as Record<number, string[]>;
+        map[day] = next;
+        localStorage.setItem(`mppsc_day_units_${user.id}`, JSON.stringify(map));
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    try {
+      const map = JSON.parse(
+        localStorage.getItem(`mppsc_day_units_${user.id}`) || '{}'
+      ) as Record<number, string[]>;
+      if (Array.isArray(map[day])) setDoneUnits(map[day]);
+    } catch {
+      // ignore
+    }
+  }, [day, user]);
 
   useEffect(() => {
     const load = async () => {
@@ -378,6 +405,7 @@ export default function LearnDayPage() {
       }
     }
 
+    markUnitDone('notes');
     setStep('mcq');
     setLoadingMcqs(true);
     try {
@@ -563,6 +591,7 @@ export default function LearnDayPage() {
       });
     }
 
+    markUnitDone('mcq');
     setStep('complete');
     setConfettiActive(true);
     setStreakPopupOpen(true);
@@ -627,48 +656,94 @@ export default function LearnDayPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {topics.map((topic) => {
                 const isDone = studiedIds.has(topic.id);
+                const subUnits = [
+                  {
+                    id: 'read' as const,
+                    title: 'Unit 1: Core Concepts, Images & Timeline',
+                    desc: 'Structured study notes, inline images & extra PDFs/videos',
+                    done: doneUnits.includes('read') || isDone,
+                    action: () => openTopic(topic),
+                  },
+                  {
+                    id: 'notes' as const,
+                    title: 'Unit 2: Personal Notes (Text / Photo / Voice)',
+                    desc: 'Lock in memory by saving your own notes',
+                    done: doneUnits.includes('notes') || isDone,
+                    action: async () => {
+                      await openTopic(topic);
+                      setStep('notes');
+                    },
+                  },
+                  {
+                    id: 'mcq' as const,
+                    title: 'Unit 3: Topic Mastery MCQs (+3 / −1)',
+                    desc: 'Test accuracy with 1/3rd negative marking',
+                    done: doneUnits.includes('mcq') || isDone,
+                    action: async () => {
+                      await openTopic(topic);
+                      proceedToMcqs(false);
+                    },
+                  },
+                ];
+
                 return (
-                  <Card
-                    key={topic.id}
-                    className="overflow-hidden transition hover:border-[var(--color-accent)]"
-                  >
-                    <div
-                      className="flex items-center justify-between gap-3 p-3.5 border-l-4"
-                      style={{ borderLeftColor: topic.subject?.color ?? '#8B5CF6' }}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="text-2xl shrink-0">
-                          {topic.subject?.icon ?? '📘'}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[var(--color-text-muted)] truncate">
-                            {topic.subject
-                              ? lang === 'hi'
-                                ? topic.subject.name_hi
-                                : topic.subject.name_en
-                              : 'MPPSC Prelims'}
-                          </p>
-                          <p className="text-sm font-bold truncate">
-                            {lang === 'hi' ? topic.name_hi : topic.name_en}
-                          </p>
-                          <div className="mt-1 flex items-center gap-1.5">
-                            <Badge variant="secondary">{topic.est_hours}h</Badge>
-                            {isDone && (
-                              <Badge variant="success" className="gap-1">
-                                <CheckCircle2 className="h-3 w-3" /> Studied
-                              </Badge>
-                            )}
+                  <div key={topic.id} className="space-y-2.5">
+                    <Card className="overflow-hidden border-[var(--color-accent)]/30">
+                      <div
+                        className="flex items-center justify-between gap-3 p-3.5 border-l-4"
+                        style={{ borderLeftColor: topic.subject?.color ?? '#8B5CF6' }}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-2xl shrink-0">
+                            {topic.subject?.icon ?? '📘'}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[var(--color-text-muted)] truncate">
+                              {topic.subject
+                                ? lang === 'hi'
+                                  ? topic.subject.name_hi
+                                  : topic.subject.name_en
+                                : 'MPPSC Prelims'}
+                            </p>
+                            <p className="text-sm font-bold truncate">
+                              {lang === 'hi' ? topic.name_hi : topic.name_en}
+                            </p>
                           </div>
                         </div>
+                        <Badge variant={isDone ? 'success' : 'secondary'}>
+                          {doneUnits.length}/3 Units
+                        </Badge>
                       </div>
-                      <Button size="sm" onClick={() => openTopic(topic)}>
-                        {isDone ? 'Revise' : 'Learn'}
-                      </Button>
-                    </div>
-                  </Card>
+                    </Card>
+
+                    {subUnits.map((su) => (
+                      <Card key={su.id} className="hover:border-[var(--color-accent)] transition">
+                        <CardContent className="p-3.5 flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              {su.done && (
+                                <CheckCircle2 className="h-4 w-4 text-[var(--color-success)] shrink-0" />
+                              )}
+                              <p className="text-sm font-semibold truncate">{su.title}</p>
+                            </div>
+                            <p className="text-xs text-[var(--color-text-secondary)] truncate">
+                              {su.desc}
+                            </p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant={su.done ? 'secondary' : 'default'}
+                            onClick={su.action}
+                          >
+                            {su.done ? 'Redo' : 'Start'}
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
                 );
               })}
             </div>
@@ -779,7 +854,13 @@ export default function LearnDayPage() {
                   Next: Add your own notes (Text, Photo, or Voice) — or upload later!
                 </p>
               </div>
-              <Button className="w-full sm:w-auto" onClick={() => setStep('notes')}>
+              <Button
+                className="w-full sm:w-auto"
+                onClick={() => {
+                  markUnitDone('read');
+                  setStep('notes');
+                }}
+              >
                 <span>Next: Add Notes</span>
                 <ArrowRight className="h-4 w-4" />
               </Button>

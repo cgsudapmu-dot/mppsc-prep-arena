@@ -8,6 +8,7 @@ import { useAuthStore } from '@/store/authStore';
 export function DashboardPathClient({ initialStreak }: { initialStreak: number }) {
   const { user } = useAuthStore();
   const [completedTopicCodes, setCompletedTopicCodes] = useState<string[]>([]);
+  const [dayUnitsMap, setDayUnitsMap] = useState<Record<number, string[]>>({});
   const [masteredDays, setMasteredDays] = useState<number[]>([]);
   const [completedDaysCount, setCompletedDaysCount] = useState(0);
 
@@ -19,6 +20,9 @@ export function DashboardPathClient({ initialStreak }: { initialStreak: number }
         const localCodes = JSON.parse(
           localStorage.getItem(`mppsc_completed_topic_codes_${user.id}`) || '[]'
         ) as string[];
+        const unitsMap = JSON.parse(
+          localStorage.getItem(`mppsc_day_units_${user.id}`) || '{}'
+        ) as Record<number, string[]>;
         const mast = JSON.parse(
           localStorage.getItem(`mppsc_mastered_days_${user.id}`) || '[]'
         ) as number[];
@@ -26,6 +30,7 @@ export function DashboardPathClient({ initialStreak }: { initialStreak: number }
           localStorage.getItem(`mppsc_completed_days_${user.id}`) || '[]'
         ) as number[];
 
+        setDayUnitsMap(unitsMap);
         setMasteredDays(mast);
         setCompletedDaysCount(compDays.length);
 
@@ -55,6 +60,7 @@ export function DashboardPathClient({ initialStreak }: { initialStreak: number }
     <DailyQuestPath
       currentDay={currentDay}
       completedTopicCodes={completedTopicCodes}
+      dayUnitsMap={dayUnitsMap}
       masteredDays={masteredDays}
     />
   );

@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { AlertCircle, BookOpen, Check, Crown, Play, RotateCcw, Star, Swords } from 'lucide-react';
+import { AlertCircle, BookOpen, Check, Crown, Newspaper, Play, RotateCcw, Star, Swords } from 'lucide-react';
 import { DAY_PLANS } from '@/lib/studyPlan';
+import { CurrentAffairsModal } from '@/components/study/CurrentAffairsModal';
 import { cn } from '@/lib/utils';
 
 function getSubjectMeta(subtitle: string): { icon: string; color: string; code: string } {
@@ -27,13 +28,16 @@ function getSubjectMeta(subtitle: string): { icon: string; color: string; code: 
 export function DailyQuestPath({
   currentDay = 1,
   completedTopicCodes = [],
+  dayUnitsMap = {},
   masteredDays = [],
 }: {
   currentDay?: number;
   completedTopicCodes?: string[];
+  dayUnitsMap?: Record<number, string[]>;
   masteredDays?: number[];
 }) {
   const currentDayRef = useRef<HTMLDivElement>(null);
+  const [caModalOpen, setCaModalOpen] = useState(false);
   const doneCodeSet = new Set(completedTopicCodes);
   const masteredSet = new Set(masteredDays);
 
@@ -118,8 +122,10 @@ export function DailyQuestPath({
                 const showSubjectDivider = subMeta.code !== lastSubjectCode;
                 lastSubjectCode = subMeta.code;
 
-                const totalUnits = node.topicCodes.length;
-                const doneUnits = node.topicCodes.filter((c) => doneCodeSet.has(c)).length;
+                const totalUnits = 3;
+                const trackedUnits = dayUnitsMap[node.day]?.length ?? 0;
+                const topicDone = node.topicCodes.every((c) => doneCodeSet.has(c));
+                const doneUnits = topicDone ? 3 : Math.min(3, trackedUnits);
 
                 const isFuture = node.day > effectiveCurrent;
                 const isCurrent = node.day === effectiveCurrent && doneUnits < totalUnits;
@@ -180,15 +186,30 @@ export function DailyQuestPath({
                             <motion.div
                               animate={{ y: [0, -4, 0] }}
                               transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-                              className="absolute -right-16 sm:-right-20 pointer-events-none"
+                              className="absolute -left-16 sm:-left-20 pointer-events-none"
                             >
                               <Image
                                 src="/images/empty-owl.svg"
                                 alt="Panditji"
-                                width={52}
-                                height={46}
+                                width={48}
+                                height={42}
                               />
                             </motion.div>
+                          )}
+
+                          {isCurrent && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setCaModalOpen(true);
+                              }}
+                              className="absolute -right-24 sm:-right-28 flex items-center gap-1.5 rounded-full border border-[#DB2777]/40 bg-[var(--color-surface)] px-2.5 py-1.5 text-[11px] font-bold text-[#DB2777] shadow-md hover:scale-105 transition cursor-pointer"
+                            >
+                              <Newspaper className="h-3.5 w-3.5" />
+                              <span>Daily CA</span>
+                            </button>
                           )}
 
                           <div
@@ -265,6 +286,8 @@ export function DailyQuestPath({
           </div>
         );
       })}
+
+      <CurrentAffairsModal open={caModalOpen} onOpenChange={setCaModalOpen} />
     </div>
   );
 }
