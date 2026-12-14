@@ -1,19 +1,25 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { BookmarkCheck, Sparkles } from 'lucide-react';
+import { BookmarkCheck, Folder, Sparkles } from 'lucide-react';
 import { MessageBubble } from './MessageBubble';
 import { ChatInput } from './ChatInput';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogTitle } from '@/components/ui/dialog';
 import { createClient } from '@/lib/supabase/client';
 import { MODELS, type ModelKey } from '@/lib/openrouter';
 import { TUTOR_SYSTEM } from '@/lib/prompts';
+import { DAY_PLANS } from '@/lib/studyPlan';
 import { useUIStore } from '@/store/uiStore';
 import { useAuthStore } from '@/store/authStore';
 import { useXp } from '@/hooks/useXp';
 import { t } from '@/lib/i18n';
 import { notify } from '@/lib/toast';
 import type { ChatMessage } from '@/types';
+
+const DEFAULT_FOLDERS = ['MP History & Culture', 'MP Geography', 'Indian Polity'];
 
 export function ChatWindow({
   threadId,
@@ -31,6 +37,16 @@ export function ChatWindow({
   const [modelKey, setModelKey] = useState<ModelKey>('fast');
   const [streaming, setStreaming] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Save as Note modal state
+  const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const [noteContentToSave, setNoteContentToSave] = useState('');
+  const [noteTitle, setNoteTitle] = useState('');
+  const [folders, setFolders] = useState<string[]>(DEFAULT_FOLDERS);
+  const [selectedFolder, setSelectedFolder] = useState<string>('__open__');
+  const [newFolderName, setNewFolderName] = useState('');
+  const [selectedDay, setSelectedDay] = useState<string>('');
+  const [savingNote, setSavingNote] = useState(false);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -113,34 +129,110 @@ export function ChatWindow({
     }
   };
 
-  const handleSaveAsNote = async (content: string) => {
+  const openSaveModal = (content: string) => {
+    const firstLine = content
+      .split('\n')
+      .map((l) => l.replace(/^#+\s*|\*\*/g, '').trim())
+      .find(Boolean);
+    setNoteTitle((firstLine || 'AI Tutor Note').slice(0, 80));
+    setNoteContentToSave(content);
+    setNewFolderName('');
+    setSelectedFolder('__open__');
+    setSelectedDay('');
+
+    const prefix = user?.id ? `mppsc_notes_org_${user.id}` : 'mppsc_notes_org_guest';
     try {
-      if (!user) {
-        notify.warning('Sign in to save notes to your account');
+      const savedFolders = localStorage.getItem(`${prefix}_folders`);
+      if (savedFolders) setFolders(JSON.parse(savedFolders));
+    } catch {
+      // ignore
+    }
+    setSaveModalOpen(true);
+  };
+
+  const confirmSaveNote = async () => {
+    setSavingNote(true);
+    try {
+      const supabase = createClient();
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser();
+
+      if (!authUser) {
+        notify.warning('Please sign in first to save notes.');
         return;
       }
-      const firstLine = content
-        .split('\n')
-        .map((l) => l.replace(/^#+\s*|\*\*/g, '').trim())
-        .find(Boolean);
-      const title = (firstLine || 'AI Tutor Note').slice(0, 80);
 
-      const supabase = createClient();
-      const { error } = await supabase.from('notes').insert({
-        user_id: user.id,
-        title,
-        content_text: content,
-        content_json: [{ type: 'paragraph', content }],
-        tags: ['ai-tutor'],
-      });
+      const tags = ['ai-tutor'];
+      let subject_id: string | null = null;
+      let topic_id: string | null = null;
+
+      if (selectedDay) {
+        tags.push(`day-${selectedDay}`);
+        const plan = DAY_PLANS.find((d) => d.day === Number(selectedDay));
+        const primaryCode = plan?.topicCodes[0];
+        if (primaryCode) {
+          const { data: topicRow } = await supabase
+            .from('topics')
+            .select('id, subject_id')
+            .eq('code', primaryCode)
+            .maybeSingle();
+          if (topicRow) {
+            topic_id = topicRow.id;
+            subject_id = topicRow.subject_id;
+          }
+        }
+      }
+
+      const { data: inserted, error } = await supabase
+        .from('notes')
+        .insert({
+          user_id: authUser.id,
+          subject_id,
+          topic_id,
+          title: noteTitle.trim() || 'AI Tutor Note',
+          content_text: noteContentToSave,
+          content_json: [{ type: 'paragraph', content: noteContentToSave }],
+          tags,
+        })
+        .select('id')
+        .single();
+
       if (error) throw error;
 
+      // Save folder placement if selected or newly created
+      const prefix = `mppsc_notes_org_${authUser.id}`;
+      let targetFolder: string | null = null;
+      if (selectedFolder === '__new__' && newFolderName.trim()) {
+        targetFolder = newFolderName.trim();
+        const nextFolders = Array.from(new Set([...folders, targetFolder]));
+        localStorage.setItem(`${prefix}_folders`, JSON.stringify(nextFolders));
+      } else if (selectedFolder !== '__open__' && selectedFolder !== '__new__') {
+        targetFolder = selectedFolder;
+      }
+
+      if (targetFolder && inserted?.id) {
+        const existingMap = JSON.parse(
+          localStorage.getItem(`${prefix}_map`) || '{}'
+        ) as Record<string, string>;
+        existingMap[inserted.id] = targetFolder;
+        localStorage.setItem(`${prefix}_map`, JSON.stringify(existingMap));
+      }
+
+      setSaveModalOpen(false);
       await awardXp('NOTE_CREATED');
-      notify.success('Saved to Study Notes! (+15 XP)', {
-        icon: <BookmarkCheck className="h-5 w-5 text-[#10B981]" />,
-      });
+      notify.success(
+        targetFolder
+          ? `Saved to "${targetFolder}"! (+15 XP)`
+          : 'Saved to Study Notes! (+15 XP)',
+        {
+          icon: <BookmarkCheck className="h-5 w-5 text-[#10B981]" />,
+        }
+      );
     } catch (err) {
       notify.error(err instanceof Error ? err.message : 'Could not save note');
+    } finally {
+      setSavingNote(false);
     }
   };
 
@@ -205,7 +297,7 @@ export function ChatWindow({
           <MessageBubble
             key={idx}
             message={m}
-            onSaveAsNote={handleSaveAsNote}
+            onSaveAsNote={openSaveModal}
             onGenerateQuiz={handleGenerateQuiz}
           />
         ))}
@@ -213,6 +305,75 @@ export function ChatWindow({
       </div>
 
       <ChatInput onSend={sendMessage} disabled={streaming} />
+
+      {/* Save as Note Modal (Folder / New Folder / Day Topic) */}
+      <Dialog open={saveModalOpen} onOpenChange={setSaveModalOpen}>
+        <DialogTitle className="flex items-center gap-2">
+          <Folder className="h-5 w-5 text-[var(--color-accent)]" />
+          <span>Save to Study Notes</span>
+        </DialogTitle>
+        <div className="mt-4 space-y-3">
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-[var(--color-text-secondary)]">
+              Note Title
+            </label>
+            <Input
+              value={noteTitle}
+              onChange={(e) => setNoteTitle(e.target.value)}
+              placeholder="Note title..."
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-[var(--color-text-secondary)]">
+              Save Location (Folder or Open)
+            </label>
+            <select
+              value={selectedFolder}
+              onChange={(e) => setSelectedFolder(e.target.value)}
+              className="min-h-[44px] w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 text-sm"
+            >
+              <option value="__open__">Open (Ungrouped Notes)</option>
+              {folders.map((f) => (
+                <option key={f} value={f}>
+                  Folder: {f}
+                </option>
+              ))}
+              <option value="__new__">+ Create New Folder...</option>
+            </select>
+          </div>
+
+          {selectedFolder === '__new__' && (
+            <Input
+              value={newFolderName}
+              onChange={(e) => setNewFolderName(e.target.value)}
+              placeholder="New folder name (e.g. MP Polity)"
+            />
+          )}
+
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-[var(--color-text-secondary)]">
+              Link to Study Day / Topic (Optional)
+            </label>
+            <select
+              value={selectedDay}
+              onChange={(e) => setSelectedDay(e.target.value)}
+              className="min-h-[44px] w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 text-sm"
+            >
+              <option value="">None</option>
+              {DAY_PLANS.slice(0, 70).map((d) => (
+                <option key={d.day} value={String(d.day)}>
+                  Day {d.day}: {d.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <Button className="w-full" disabled={savingNote} onClick={confirmSaveNote}>
+            {savingNote ? 'Saving...' : 'Save Note (+15 XP)'}
+          </Button>
+        </div>
+      </Dialog>
     </div>
   );
 }
