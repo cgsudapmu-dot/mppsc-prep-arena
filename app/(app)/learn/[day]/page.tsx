@@ -3,8 +3,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { get, set } from 'idb-keyval';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -34,6 +32,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { PhotoUploader } from '@/components/photos/PhotoUploader';
 import { MCQCard } from '@/components/mcqs/MCQCard';
 import { Dialog, DialogTitle } from '@/components/ui/dialog';
+import { StudyContentRenderer } from '@/components/study/StudyContentRenderer';
+import { ConfettiBurst } from '@/components/gamification/ConfettiBurst';
 import { createClient } from '@/lib/supabase/client';
 import { useXp } from '@/hooks/useXp';
 import { useStreak } from '@/hooks/useStreak';
@@ -116,6 +116,7 @@ export default function LearnDayPage() {
 
   // Completion modal
   const [streakPopupOpen, setStreakPopupOpen] = useState(false);
+  const [confettiActive, setConfettiActive] = useState(false);
   const [earnedSummary, setEarnedSummary] = useState({
     baseXp: 0,
     masteryBonus: 0,
@@ -505,12 +506,28 @@ export default function LearnDayPage() {
       );
       setStudiedIds((prev) => new Set(prev).add(activeTopic.id));
 
-      const savedDays = JSON.parse(
-        localStorage.getItem(`mppsc_completed_days_${user.id}`) || '[]'
-      ) as number[];
-      if (!savedDays.includes(day)) {
-        savedDays.push(day);
-        localStorage.setItem(`mppsc_completed_days_${user.id}`, JSON.stringify(savedDays));
+      const savedCodes = JSON.parse(
+        localStorage.getItem(`mppsc_completed_topic_codes_${user.id}`) || '[]'
+      ) as string[];
+      if (!savedCodes.includes(activeTopic.code)) {
+        savedCodes.push(activeTopic.code);
+        localStorage.setItem(
+          `mppsc_completed_topic_codes_${user.id}`,
+          JSON.stringify(savedCodes)
+        );
+      }
+
+      const allDayDone = topics.every(
+        (t) => t.id === activeTopic.id || studiedIds.has(t.id)
+      );
+      if (allDayDone) {
+        const savedDays = JSON.parse(
+          localStorage.getItem(`mppsc_completed_days_${user.id}`) || '[]'
+        ) as number[];
+        if (!savedDays.includes(day)) {
+          savedDays.push(day);
+          localStorage.setItem(`mppsc_completed_days_${user.id}`, JSON.stringify(savedDays));
+        }
       }
 
       if (accuracy >= 80) {
@@ -546,7 +563,9 @@ export default function LearnDayPage() {
     }
 
     setStep('complete');
+    setConfettiActive(true);
     setStreakPopupOpen(true);
+    setTimeout(() => setConfettiActive(false), 1800);
   };
 
   const stepProgress =
@@ -681,32 +700,7 @@ export default function LearnDayPage() {
                 </div>
               ) : (
                 <>
-                  {images.length > 0 && (
-                    <div className="grid grid-cols-2 gap-2">
-                      {images.map((img, i) => (
-                        <div
-                          key={i}
-                          className="overflow-hidden rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-2)]"
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={img.url}
-                            alt={img.caption}
-                            className="h-28 w-full object-cover"
-                          />
-                          <p className="truncate px-2 py-1 text-[10px] text-[var(--color-text-secondary)]">
-                            {img.caption}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="prose prose-sm max-w-none text-[var(--color-text-primary)] leading-relaxed">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {studyContent}
-                    </ReactMarkdown>
-                  </div>
+                  <StudyContentRenderer content={studyContent} images={images} />
 
                   {/* Extra Study: In-App YouTube Videos & Topic PDFs */}
                   <div className="border-t border-[var(--color-border)] pt-3 space-y-2.5">
@@ -1054,6 +1048,9 @@ export default function LearnDayPage() {
           </Button>
         </div>
       </Dialog>
+
+      {/* Confetti / Glitter Celebration */}
+      <ConfettiBurst active={confettiActive} />
 
       {/* Streak & Mastery Celebration Popup */}
       <AnimatePresence>

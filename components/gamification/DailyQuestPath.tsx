@@ -3,20 +3,20 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { BookOpen, Check, Crown, Lock, RotateCcw, Star, Swords } from 'lucide-react';
+import { AlertCircle, BookOpen, Check, Crown, Lock, RotateCcw, Star, Swords } from 'lucide-react';
 import { DAY_PLANS } from '@/lib/studyPlan';
 import { cn } from '@/lib/utils';
 
 export function DailyQuestPath({
   currentDay = 1,
-  completedDays = [],
+  completedTopicCodes = [],
   masteredDays = [],
 }: {
   currentDay?: number;
-  completedDays?: number[];
+  completedTopicCodes?: string[];
   masteredDays?: number[];
 }) {
-  const completedSet = new Set(completedDays);
+  const doneCodeSet = new Set(completedTopicCodes);
   const masteredSet = new Set(masteredDays);
 
   const totalDays = DAY_PLANS.length; // 90 days
@@ -34,7 +34,7 @@ export function DailyQuestPath({
       phase: 1,
       label: 'Phase 1 · Days 1–35',
       title: 'Foundation & MP Core',
-      desc: 'Read → Add Notes → Topic MCQs (+3 / −1)',
+      desc: '3 Units/Day · Read → Notes → MCQs (+3 / −1)',
       gradient: 'from-[#10B981] to-[#059669]',
     },
     {
@@ -88,9 +88,14 @@ export function DailyQuestPath({
             {/* Winding Level Path */}
             <div className="relative flex flex-col items-center py-4 space-y-5 overflow-hidden">
               {phaseDays.map((node, idx) => {
-                const isCompleted = completedSet.has(node.day) || node.day < effectiveCurrent;
-                const isCurrent = node.day === effectiveCurrent;
-                const isLocked = !isCompleted && !isCurrent;
+                const totalUnits = node.topicCodes.length;
+                const doneUnits = node.topicCodes.filter((c) => doneCodeSet.has(c)).length;
+
+                const isFuture = node.day > effectiveCurrent;
+                const isCurrent = node.day === effectiveCurrent && doneUnits < totalUnits;
+                const isAllDone = doneUnits >= totalUnits && totalUnits > 0;
+                const isPartial = !isFuture && doneUnits > 0 && doneUnits < totalUnits;
+                const isMissed = node.day < effectiveCurrent && doneUnits === 0;
                 const isMastered = masteredSet.has(node.day);
                 const offset = offsets[idx % offsets.length];
 
@@ -134,8 +139,12 @@ export function DailyQuestPath({
                           'flex items-center justify-center rounded-full border-b-4 transition-all',
                           isCurrent
                             ? 'h-20 w-20 bg-gradient-to-b from-[#22C55E] to-[#16A34A] border-[#15803D] text-white shadow-[0_0_24px_rgba(34,197,94,0.5)] scale-105'
-                            : isCompleted
+                            : isAllDone
                             ? 'h-16 w-16 bg-gradient-to-b from-[#10B981] to-[#059669] border-[#047857] text-white shadow-md hover:scale-105'
+                            : isPartial
+                            ? 'h-16 w-16 bg-gradient-to-b from-[#F59E0B] to-[#D97706] border-[#B45309] text-white shadow-md hover:scale-105'
+                            : isMissed
+                            ? 'h-16 w-16 bg-gradient-to-b from-[#EF4444] to-[#DC2626] border-[#B91C1C] text-white shadow-md hover:scale-105'
                             : 'h-14 w-14 bg-[var(--color-surface-3)] border-[var(--color-border)] text-[var(--color-text-muted)] opacity-75'
                         )}
                       >
@@ -145,39 +154,55 @@ export function DailyQuestPath({
                           ) : (
                             <Star className="h-8 w-8 fill-white" />
                           )
-                        ) : isCompleted ? (
+                        ) : isAllDone ? (
                           isMastered ? (
                             <Crown className="h-7 w-7 fill-[#FBBF24] text-[#FBBF24]" />
                           ) : (
                             <Check className="h-7 w-7 stroke-[3]" />
                           )
+                        ) : isPartial ? (
+                          <span className="font-display text-sm font-extrabold">
+                            {doneUnits}/{totalUnits}
+                          </span>
+                        ) : isMissed ? (
+                          <AlertCircle className="h-7 w-7" />
                         ) : (
                           <Lock className="h-5 w-5" />
                         )}
                       </div>
                     </div>
 
-                    <div className="mt-1.5 text-center max-w-[160px]">
+                    <div className="mt-1.5 text-center max-w-[165px]">
                       <p
                         className={cn(
                           'text-xs font-bold leading-tight',
-                          isLocked
+                          isFuture
                             ? 'text-[var(--color-text-muted)]'
                             : 'text-[var(--color-text-primary)]'
                         )}
                       >
                         Day {node.day}: {node.title}
                       </p>
-                      {isCompleted && (
+                      {isAllDone && (
                         <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#10B981]/15 px-2 py-0.5 text-[10px] font-semibold text-[#10B981]">
-                          <RotateCcw className="h-2.5 w-2.5" /> Revise (+XP)
+                          <RotateCcw className="h-2.5 w-2.5" /> Complete · Revise
+                        </span>
+                      )}
+                      {isPartial && (
+                        <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#D97706]">
+                          {doneUnits}/{totalUnits} Units · Finish
+                        </span>
+                      )}
+                      {isMissed && (
+                        <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#EF4444]/15 px-2 py-0.5 text-[10px] font-semibold text-[#EF4444]">
+                          0/{totalUnits} Units · Start
                         </span>
                       )}
                     </div>
                   </div>
                 );
 
-                if (isLocked) {
+                if (isFuture) {
                   return (
                     <div
                       key={node.day}

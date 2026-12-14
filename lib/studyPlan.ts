@@ -106,11 +106,16 @@ const SPRINT_DAYS: Array<{ title: string; subtitle: string; topicCodes: string[]
   { title: 'Final Prelims Ready Boss Day', subtitle: 'Final 20 Days · Calm & Confident!', topicCodes: ['MPH_1_1', 'IPE_6_5'] },
 ];
 
+const COMPLEMENTARY_POOL = [
+  'CA_8_3', 'APT_1', 'CA_8_1', 'APT_2', 'HND_1', 'CA_8_2', 'APT_4', 'ICT_9_3', 'CA_8_4', 'APT_5',
+];
+
 export const DAY_PLANS: DayPlanEntry[] = [
   ...ORDERED_TOPICS.map((t, idx) => {
     const day = idx + 1;
-    // Day 70 includes HND_1 as well so all 71 topics are covered by Day 70
-    const codes = day === 70 ? [t.code, 'HND_1'] : [t.code];
+    const secondTopic = ORDERED_TOPICS[(idx + 12) % ORDERED_TOPICS.length].code;
+    const thirdTopic = COMPLEMENTARY_POOL[idx % COMPLEMENTARY_POOL.length];
+    const codes = Array.from(new Set([t.code, secondTopic, thirdTopic]));
     return {
       day,
       phase: (day <= 35 ? 1 : 2) as 1 | 2,
@@ -124,7 +129,7 @@ export const DAY_PLANS: DayPlanEntry[] = [
     phase: 3 as const,
     title: s.title,
     subtitle: s.subtitle,
-    topicCodes: s.topicCodes,
+    topicCodes: [...s.topicCodes, COMPLEMENTARY_POOL[idx % COMPLEMENTARY_POOL.length]],
     isSprint: true,
   })),
 ];
