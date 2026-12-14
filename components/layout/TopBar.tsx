@@ -2,13 +2,19 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowLeft, Bell, Globe, LogIn, LogOut, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, Bell, Globe, LogIn, LogOut, Menu, Moon, Sun } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
 import { useUIStore } from '@/store/uiStore';
 import { useAuth } from '@/hooks/useAuth';
 import { t } from '@/lib/i18n';
 
-export function TopBar({ title }: { title?: string }) {
+export function TopBar({
+  title,
+  onMenuClick,
+}: {
+  title?: string;
+  onMenuClick?: () => void;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const { lang, setLang, theme, setTheme } = useUIStore();
@@ -20,6 +26,16 @@ export function TopBar({ title }: { title?: string }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-1 border-b border-[var(--color-border)] bg-[var(--color-bg-base)]/90 px-2.5 sm:px-4 backdrop-blur-md">
       <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[var(--color-surface-2)] cursor-pointer md:hidden shrink-0"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        )}
         {isNested ? (
           <button
             type="button"

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -16,6 +17,7 @@ import {
   Award,
   Settings,
   WifiOff,
+  X,
 } from 'lucide-react';
 import { TopBar } from './TopBar';
 import { StatusBar } from './StatusBar';
@@ -32,6 +34,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { isOnline } = useOfflineQueue();
   const { lang } = useUIStore();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Close mobile drawer automatically on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   const desktopNav = [
     { href: '/', label: t('navHome', lang), icon: Home },
@@ -94,9 +102,72 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </aside>
 
+      {/* Mobile Slide-Over Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside className="relative z-10 flex h-full w-[265px] max-w-[82vw] flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-4 border-b border-[var(--color-border)]/60">
+              <Link
+                href="/welcome"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2.5"
+              >
+                <BrandLogo size={30} />
+                <div>
+                  <p className="font-display text-sm font-bold leading-tight">
+                    {t('appName', lang)}
+                  </p>
+                  <p className="text-[11px] text-[var(--color-text-secondary)]">
+                    Prelims 2027
+                  </p>
+                </div>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)]"
+                aria-label="Close navigation menu"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <nav className="mt-3 flex-1 space-y-1 overflow-y-auto overscroll-contain">
+              {desktopNav.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  item.href === '/'
+                    ? pathname === '/'
+                    : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cn(
+                      'flex min-h-[44px] items-center gap-3 rounded-[var(--radius-button)] px-3 text-sm font-medium transition-colors',
+                      active
+                        ? 'bg-[var(--color-accent)]/20 text-[var(--color-glow)]'
+                        : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)]'
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </aside>
+        </div>
+      )}
+
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 w-full flex flex-col md:pl-[240px]">
-        <TopBar />
+        <TopBar onMenuClick={() => setMobileMenuOpen(true)} />
         <StatusBar />
 
         {!isOnline && (
