@@ -1,11 +1,28 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { AlertCircle, BookOpen, Check, Crown, Lock, RotateCcw, Star, Swords } from 'lucide-react';
+import { AlertCircle, BookOpen, Check, Crown, Play, RotateCcw, Star, Swords } from 'lucide-react';
 import { DAY_PLANS } from '@/lib/studyPlan';
 import { cn } from '@/lib/utils';
+
+function getSubjectMeta(subtitle: string): { icon: string; color: string; code: string } {
+  const s = subtitle.toLowerCase();
+  if (s.includes('unit 1')) return { icon: '🏛️', color: '#DC2626', code: 'MP_HISTORY_CULTURE' };
+  if (s.includes('unit 2')) return { icon: '📜', color: '#EA580C', code: 'INDIA_HISTORY' };
+  if (s.includes('unit 3')) return { icon: '🗺️', color: '#16A34A', code: 'MP_GEOGRAPHY' };
+  if (s.includes('unit 4')) return { icon: '🌍', color: '#0891B2', code: 'INDIA_WORLD_GEOGRAPHY' };
+  if (s.includes('unit 5')) return { icon: '⚖️', color: '#7C3AED', code: 'MP_POLITY_ECONOMY' };
+  if (s.includes('unit 6')) return { icon: '🏛️', color: '#9333EA', code: 'INDIA_POLITY_ECONOMY' };
+  if (s.includes('unit 7')) return { icon: '🔬', color: '#0EA5E9', code: 'SCIENCE_TECH' };
+  if (s.includes('unit 8')) return { icon: '📰', color: '#DB2777', code: 'CURRENT_AFFAIRS' };
+  if (s.includes('unit 9')) return { icon: '💻', color: '#4F46E5', code: 'ICT' };
+  if (s.includes('unit 10')) return { icon: '🏛️', color: '#9333EA', code: 'CONSTITUTIONAL_BODIES' };
+  if (s.includes('paper ii')) return { icon: '🧮', color: '#0D9488', code: 'APTITUDE' };
+  return { icon: '⚔️', color: '#F97316', code: 'MP_HISTORY_CULTURE' };
+}
 
 export function DailyQuestPath({
   currentDay = 1,
@@ -16,12 +33,20 @@ export function DailyQuestPath({
   completedTopicCodes?: string[];
   masteredDays?: number[];
 }) {
+  const currentDayRef = useRef<HTMLDivElement>(null);
   const doneCodeSet = new Set(completedTopicCodes);
   const masteredSet = new Set(masteredDays);
 
   const totalDays = DAY_PLANS.length; // 90 days
   const effectiveCurrent = Math.max(1, Math.min(totalDays, currentDay));
   const offsets = [0, -34, -48, -34, 0, 34, 48, 34];
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      currentDayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [effectiveCurrent]);
 
   const phases: Array<{
     phase: 1 | 2 | 3;
@@ -34,7 +59,7 @@ export function DailyQuestPath({
       phase: 1,
       label: 'Phase 1 · Days 1–35',
       title: 'Foundation & MP Core',
-      desc: '3 Units/Day · Read → Notes → MCQs (+3 / −1)',
+      desc: 'All Days Unlocked · Study in Any Order',
       gradient: 'from-[#10B981] to-[#059669]',
     },
     {
@@ -57,13 +82,14 @@ export function DailyQuestPath({
     <div className="space-y-6">
       {phases.map((p) => {
         const phaseDays = DAY_PLANS.filter((d) => d.phase === p.phase);
+        let lastSubjectCode = '';
 
         return (
           <div key={p.phase} className="space-y-4">
-            {/* Inline Duolingo-style Unit Banner inside the scroll */}
+            {/* Sticky Phase Banner on Top while scrolling this phase */}
             <div
               className={cn(
-                'rounded-[var(--radius-card)] bg-gradient-to-r p-3.5 text-white shadow-[var(--shadow-raised)] flex items-center justify-between gap-3',
+                'sticky top-[100px] z-10 rounded-[var(--radius-card)] bg-gradient-to-r p-3.5 text-white shadow-[var(--shadow-raised)] flex items-center justify-between gap-3',
                 p.gradient
               )}
             >
@@ -85,139 +111,154 @@ export function DailyQuestPath({
               </Link>
             </div>
 
-            {/* Winding Level Path */}
-            <div className="relative flex flex-col items-center py-4 space-y-5 overflow-hidden">
+            {/* Winding Level Path with Subject Category Dividers */}
+            <div className="relative flex flex-col items-center py-3 space-y-5 overflow-hidden">
               {phaseDays.map((node, idx) => {
+                const subMeta = getSubjectMeta(node.subtitle);
+                const showSubjectDivider = subMeta.code !== lastSubjectCode;
+                lastSubjectCode = subMeta.code;
+
                 const totalUnits = node.topicCodes.length;
                 const doneUnits = node.topicCodes.filter((c) => doneCodeSet.has(c)).length;
 
                 const isFuture = node.day > effectiveCurrent;
                 const isCurrent = node.day === effectiveCurrent && doneUnits < totalUnits;
                 const isAllDone = doneUnits >= totalUnits && totalUnits > 0;
-                const isPartial = !isFuture && doneUnits > 0 && doneUnits < totalUnits;
+                const isPartial = doneUnits > 0 && doneUnits < totalUnits && !isCurrent;
                 const isMissed = node.day < effectiveCurrent && doneUnits === 0;
                 const isMastered = masteredSet.has(node.day);
                 const offset = offsets[idx % offsets.length];
 
-                const circleContent = (
+                return (
                   <div
-                    className="relative flex flex-col items-center group select-none"
-                    style={{ transform: `translateX(${offset}px)` }}
+                    key={node.day}
+                    ref={isCurrent ? currentDayRef : undefined}
+                    className="w-full flex flex-col items-center space-y-4"
                   >
-                    {isCurrent && (
-                      <motion.div
-                        animate={{ y: [0, -5, 0] }}
-                        transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                        className="mb-2 rounded-xl border border-[#10B981]/40 bg-[var(--color-surface)] px-3 py-1 text-xs font-extrabold tracking-wider text-[#10B981] shadow-md"
-                      >
-                        START · DAY {node.day}
-                      </motion.div>
+                    {showSubjectDivider && (
+                      <div className="w-full flex items-center justify-between gap-2 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)]/90 px-3.5 py-2 shadow-sm">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className="h-6 w-1.5 rounded-full shrink-0"
+                            style={{ backgroundColor: subMeta.color }}
+                          />
+                          <span className="text-lg shrink-0">{subMeta.icon}</span>
+                          <span className="font-display text-xs font-bold truncate">
+                            {node.subtitle}
+                          </span>
+                        </div>
+                        <Link
+                          href={`/syllabus/${subMeta.code}`}
+                          className="shrink-0 text-[11px] font-semibold text-[var(--color-accent)] hover:underline"
+                        >
+                          Subject →
+                        </Link>
+                      </div>
                     )}
 
-                    <div className="relative flex items-center justify-center">
-                      {isCurrent && (
-                        <span className="absolute -inset-2.5 rounded-full border-4 border-[#10B981]/40 animate-ping" />
-                      )}
-
-                      {isCurrent && (
-                        <motion.div
-                          animate={{ y: [0, -4, 0] }}
-                          transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-                          className="absolute -right-16 sm:-right-20 pointer-events-none"
-                        >
-                          <Image
-                            src="/images/empty-owl.svg"
-                            alt="Panditji"
-                            width={52}
-                            height={46}
-                          />
-                        </motion.div>
-                      )}
-
+                    <Link href={`/learn/${node.day}`} className="cursor-pointer">
                       <div
-                        className={cn(
-                          'flex items-center justify-center rounded-full border-b-4 transition-all',
-                          isCurrent
-                            ? 'h-20 w-20 bg-gradient-to-b from-[#22C55E] to-[#16A34A] border-[#15803D] text-white shadow-[0_0_24px_rgba(34,197,94,0.5)] scale-105'
-                            : isAllDone
-                            ? 'h-16 w-16 bg-gradient-to-b from-[#10B981] to-[#059669] border-[#047857] text-white shadow-md hover:scale-105'
-                            : isPartial
-                            ? 'h-16 w-16 bg-gradient-to-b from-[#F59E0B] to-[#D97706] border-[#B45309] text-white shadow-md hover:scale-105'
-                            : isMissed
-                            ? 'h-16 w-16 bg-gradient-to-b from-[#EF4444] to-[#DC2626] border-[#B91C1C] text-white shadow-md hover:scale-105'
-                            : 'h-14 w-14 bg-[var(--color-surface-3)] border-[var(--color-border)] text-[var(--color-text-muted)] opacity-75'
-                        )}
+                        className="relative flex flex-col items-center group select-none"
+                        style={{ transform: `translateX(${offset}px)` }}
                       >
-                        {isCurrent ? (
-                          node.isSprint ? (
-                            <Swords className="h-8 w-8" />
-                          ) : (
-                            <Star className="h-8 w-8 fill-white" />
-                          )
-                        ) : isAllDone ? (
-                          isMastered ? (
-                            <Crown className="h-7 w-7 fill-[#FBBF24] text-[#FBBF24]" />
-                          ) : (
-                            <Check className="h-7 w-7 stroke-[3]" />
-                          )
-                        ) : isPartial ? (
-                          <span className="font-display text-sm font-extrabold">
-                            {doneUnits}/{totalUnits}
-                          </span>
-                        ) : isMissed ? (
-                          <AlertCircle className="h-7 w-7" />
-                        ) : (
-                          <Lock className="h-5 w-5" />
+                        {isCurrent && (
+                          <motion.div
+                            animate={{ y: [0, -5, 0] }}
+                            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                            className="mb-2 rounded-xl border border-[#10B981]/40 bg-[var(--color-surface)] px-3 py-1 text-xs font-extrabold tracking-wider text-[#10B981] shadow-md"
+                          >
+                            TODAY · DAY {node.day}
+                          </motion.div>
                         )}
+
+                        <div className="relative flex items-center justify-center">
+                          {isCurrent && (
+                            <span className="absolute -inset-2.5 rounded-full border-4 border-[#10B981]/40 animate-ping" />
+                          )}
+
+                          {isCurrent && (
+                            <motion.div
+                              animate={{ y: [0, -4, 0] }}
+                              transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                              className="absolute -right-16 sm:-right-20 pointer-events-none"
+                            >
+                              <Image
+                                src="/images/empty-owl.svg"
+                                alt="Panditji"
+                                width={52}
+                                height={46}
+                              />
+                            </motion.div>
+                          )}
+
+                          <div
+                            className={cn(
+                              'flex items-center justify-center rounded-full border-b-4 transition-all hover:scale-105',
+                              isCurrent
+                                ? 'h-20 w-20 bg-gradient-to-b from-[#22C55E] to-[#16A34A] border-[#15803D] text-white shadow-[0_0_24px_rgba(34,197,94,0.5)] scale-105'
+                                : isAllDone
+                                ? 'h-16 w-16 bg-gradient-to-b from-[#10B981] to-[#059669] border-[#047857] text-white shadow-md'
+                                : isPartial
+                                ? 'h-16 w-16 bg-gradient-to-b from-[#F59E0B] to-[#D97706] border-[#B45309] text-white shadow-md'
+                                : isMissed
+                                ? 'h-16 w-16 bg-gradient-to-b from-[#EF4444] to-[#DC2626] border-[#B91C1C] text-white shadow-md'
+                                : 'h-14 w-14 bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-secondary)] shadow-sm'
+                            )}
+                          >
+                            {isCurrent ? (
+                              node.isSprint ? (
+                                <Swords className="h-8 w-8" />
+                              ) : (
+                                <Star className="h-8 w-8 fill-white" />
+                              )
+                            ) : isAllDone ? (
+                              isMastered ? (
+                                <Crown className="h-7 w-7 fill-[#FBBF24] text-[#FBBF24]" />
+                              ) : (
+                                <Check className="h-7 w-7 stroke-[3]" />
+                              )
+                            ) : isPartial ? (
+                              <span className="font-display text-sm font-extrabold">
+                                {doneUnits}/{totalUnits}
+                              </span>
+                            ) : isMissed ? (
+                              <AlertCircle className="h-7 w-7" />
+                            ) : (
+                              <Play className="h-5 w-5 fill-current" />
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-1.5 text-center max-w-[165px]">
+                          <p
+                            className={cn(
+                              'text-xs font-bold leading-tight',
+                              isFuture && !isAllDone && !isPartial
+                                ? 'text-[var(--color-text-secondary)]'
+                                : 'text-[var(--color-text-primary)]'
+                            )}
+                          >
+                            Day {node.day}: {node.title}
+                          </p>
+                          {isAllDone && (
+                            <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#10B981]/15 px-2 py-0.5 text-[10px] font-semibold text-[#10B981]">
+                              <RotateCcw className="h-2.5 w-2.5" /> Complete · Revise
+                            </span>
+                          )}
+                          {isPartial && (
+                            <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#D97706]">
+                              {doneUnits}/{totalUnits} Units · Finish
+                            </span>
+                          )}
+                          {isMissed && (
+                            <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#EF4444]/15 px-2 py-0.5 text-[10px] font-semibold text-[#EF4444]">
+                              0/{totalUnits} Units · Start
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-
-                    <div className="mt-1.5 text-center max-w-[165px]">
-                      <p
-                        className={cn(
-                          'text-xs font-bold leading-tight',
-                          isFuture
-                            ? 'text-[var(--color-text-muted)]'
-                            : 'text-[var(--color-text-primary)]'
-                        )}
-                      >
-                        Day {node.day}: {node.title}
-                      </p>
-                      {isAllDone && (
-                        <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#10B981]/15 px-2 py-0.5 text-[10px] font-semibold text-[#10B981]">
-                          <RotateCcw className="h-2.5 w-2.5" /> Complete · Revise
-                        </span>
-                      )}
-                      {isPartial && (
-                        <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#D97706]">
-                          {doneUnits}/{totalUnits} Units · Finish
-                        </span>
-                      )}
-                      {isMissed && (
-                        <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#EF4444]/15 px-2 py-0.5 text-[10px] font-semibold text-[#EF4444]">
-                          0/{totalUnits} Units · Start
-                        </span>
-                      )}
-                    </div>
+                    </Link>
                   </div>
-                );
-
-                if (isFuture) {
-                  return (
-                    <div
-                      key={node.day}
-                      className="cursor-not-allowed"
-                      title="Complete today's level first"
-                    >
-                      {circleContent}
-                    </div>
-                  );
-                }
-
-                return (
-                  <Link key={node.day} href={`/learn/${node.day}`} className="cursor-pointer">
-                    {circleContent}
-                  </Link>
                 );
               })}
             </div>
