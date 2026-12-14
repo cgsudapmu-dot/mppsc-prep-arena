@@ -55,7 +55,8 @@ export async function POST(req: Request) {
     };
 
     const model = body.model || MODELS.fast;
-    const messages = body.messages ?? [];
+    // Trim conversation history to last 10 messages to save tokens and speed up responses
+    const messages = (body.messages ?? []).slice(-10);
     const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
 
     if (body.threadId && lastUserMsg) {
@@ -79,6 +80,7 @@ export async function POST(req: Request) {
       messages,
       systemPrompt: body.systemPrompt,
       stream: true,
+      maxTokens: 900,
     });
 
     const reader = openRouterRes.body?.getReader();

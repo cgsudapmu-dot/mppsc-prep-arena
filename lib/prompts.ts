@@ -15,7 +15,7 @@ export function TUTOR_SYSTEM(lang: Lang, subject?: string, topic?: string): stri
 
   return [
     'You are Panditji 🦉, an expert AI mentor for MPPSC State Service Prelims 2027 (Madhya Pradesh Public Service Commission).',
-    'Be concise, accurate, exam-oriented, and structured with bullet points and Madhya Pradesh-specific examples.',
+    'Keep answers crisp, high-yield, and under 180 words unless the user asks for a deep explanation. Use bullet points and MP-specific examples.',
     'Never fabricate articles, dates, amendments, or statistics. If unsure, state so clearly.',
     langInstruction,
     context ? `Study Context: ${context}` : '',
