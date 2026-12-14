@@ -35,6 +35,7 @@ import { Dialog, DialogTitle } from '@/components/ui/dialog';
 import { StudyContentRenderer } from '@/components/study/StudyContentRenderer';
 import { ConfettiBurst } from '@/components/gamification/ConfettiBurst';
 import { DailyCurrentAffairsCard } from '@/components/study/DailyCurrentAffairsCard';
+import { PdfViewer } from '@/components/study/PdfViewer';
 import { createClient } from '@/lib/supabase/client';
 import { useXp } from '@/hooks/useXp';
 import { useStreak } from '@/hooks/useStreak';
@@ -1080,13 +1081,10 @@ export default function LearnDayPage() {
         {activePdf && (
           <div className="space-y-3">
             <DialogTitle className="truncate">{activePdf.title}</DialogTitle>
-            <div className="h-[68vh] sm:h-[75vh] w-full overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)]">
-              <iframe
-                src={`/api/study/pdf-proxy?url=${encodeURIComponent(activePdf.url)}`}
-                title={activePdf.title}
-                className="h-full w-full"
-              />
-            </div>
+            <PdfViewer
+              proxyUrl={`/api/study/pdf-proxy?url=${encodeURIComponent(activePdf.url)}`}
+              title={activePdf.title}
+            />
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] text-[var(--color-text-muted)]">
                 Reading inline — download only if needed
