@@ -109,17 +109,8 @@ const SPRINT_DAYS: Array<{ title: string; subtitle: string; topicCodes: string[]
 export const DAY_PLANS: DayPlanEntry[] = [
   ...ORDERED_TOPICS.map((t, idx) => {
     const day = idx + 1;
-    // Pick 2-3 cohesive topics from the SAME subject prefix (e.g. MPH_, MPG_, IPE_, etc.)
-    const prefix = t.code.split('_')[0];
-    const sameSubject = ORDERED_TOPICS.filter((item) => item.code.startsWith(prefix));
-    const pos = sameSubject.findIndex((item) => item.code === t.code);
-    const codes = Array.from(
-      new Set([
-        t.code,
-        sameSubject[(pos + 1) % sameSubject.length].code,
-        ...(sameSubject.length > 2 ? [sameSubject[(pos + 2) % sameSubject.length].code] : []),
-      ])
-    );
+    // Day 70 includes HND_1 as well so all 71 topics are covered cleanly without diversion
+    const codes = day === 70 ? [t.code, 'HND_1'] : [t.code];
     return {
       day,
       phase: (day <= 35 ? 1 : 2) as 1 | 2,
